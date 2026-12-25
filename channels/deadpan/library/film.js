@@ -46,12 +46,13 @@ function paintCard(canvas, visibleLines, stamped) {
   lines.slice(0, visibleLines).forEach((line, i) => pen.fillText(line, 60, 190 + i * 78));
   if (stamped) {
     pen.save();
-    pen.translate(800, height - 90);
+    pen.font = "44px RecordTypewriter";
+    pen.translate(Math.min(800, 916 - pen.measureText(episode.stamp).width / 2), height - 90);
     pen.rotate(-0.16);
     pen.strokeStyle = pen.fillStyle = "rgba(168,38,28,.82)";
     pen.lineWidth = 7;
-    pen.strokeRect(-125, -42, 250, 84);
-    pen.font = "44px RecordTypewriter";
+    const boxWidth = pen.measureText(episode.stamp).width + 48;
+    pen.strokeRect(-boxWidth / 2, -42, boxWidth, 84);
     pen.textAlign = "center";
     pen.fillText(episode.stamp, 0, 15);
     pen.restore();

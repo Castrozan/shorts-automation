@@ -10,6 +10,7 @@ STAMP_DELAY_SECONDS = 0.25
 TAIL_SECONDS = 0.9
 UPLOAD_BUDGET_KILOBITS = 24 * 1024 * 8
 AUDIO_KILOBITS = 192
+CONTACT_FRAMES = 18
 
 
 def line_starts(lines, alignment):
@@ -117,9 +118,31 @@ def encode_for_upload(rendered, final, duration):
             f"{AUDIO_KILOBITS}k",
             "-ar",
             "48000",
+            "-t",
+            f"{duration:.3f}",
             "-movflags",
             "+faststart",
             str(final),
+        ],
+        check=True,
+    )
+
+
+def write_contact_sheet(film, duration, sheet):
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            str(film),
+            "-vf",
+            f"fps={CONTACT_FRAMES / duration:.5f},scale=216:-2,tile=6x3",
+            "-frames:v",
+            "1",
+            str(sheet),
         ],
         check=True,
     )
@@ -144,8 +167,11 @@ def make_film(library, source, project):
     final = project / "final.mp4"
     encode_for_upload(rendered, final, episode["duration"])
     shutil.copyfile(rendered.with_suffix(".json"), final.with_suffix(".json"))
+    sheet = project / "sheet.jpg"
+    write_contact_sheet(final, episode["duration"], sheet)
     return {
         "video": str(final),
+        "contact_sheet": str(sheet),
         "duration_seconds": episode["duration"],
         "findings": check_film(final),
     }
