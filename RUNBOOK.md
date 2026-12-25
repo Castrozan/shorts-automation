@@ -21,7 +21,7 @@ evidence to revise the next choice. Missing Studio analytics remain unknown; own
 Find existing videos with the command below, one JSON line per video; built-in web search omits most of these figures.
 
 ```bash
-yt-dlp --skip-download --ignore-errors \
+yt-dlp --skip-download --no-warnings --ignore-errors --ignore-no-formats-error \
   --print "%(.{webpage_url,title,channel,channel_follower_count,upload_date,duration,view_count})j" "ytsearch10:QUERY"
 ```
 
