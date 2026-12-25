@@ -37,7 +37,7 @@ def test_browser_pages_are_cleaned_after_every_agent_outcome(
     if outcome == "hold":
         write_document(directory / "hold.json", {"reason": "quality gate failed"})
     if outcome == "timeout":
-        process.wait.side_effect = [subprocess.TimeoutExpired("codex", 7200), 0]
+        process.wait.side_effect = [subprocess.TimeoutExpired("claude", 7200), 0]
     if outcome == "interrupt":
         process.wait.side_effect = [SystemExit(128 + signal.SIGTERM), 0]
         with pytest.raises(SystemExit):
@@ -95,7 +95,7 @@ def configuration():
     return {
         "timezone": "America/Sao_Paulo",
         "hours": [9, 15, 21],
-        "model": "gpt-6.1-sol",
+        "model": "claude-opus-5-6",
         "channel_id": "authorized-channel",
         "browser_profile": "shorts",
         "browser_profile_id": "authorized-profile",
@@ -114,7 +114,7 @@ def agent_launcher(tmp_path, monkeypatch, returncode):
     )
     prompt = tmp_path / "goal.txt"
     prompt.write_text("Produce exactly one video")
-    monkeypatch.setenv("SHORTS_CODEX", "/bin/codex")
+    monkeypatch.setenv("SHORTS_CLAUDE", "/bin/claude")
     monkeypatch.setenv("SHORTS_GOAL_PROMPT", str(prompt))
     process = Mock()
     process.wait.return_value = returncode
@@ -154,7 +154,7 @@ def test_same_slot_launches_only_one_fresh_agent(tmp_path, monkeypatch):
     arguments = start.call_args.args[0]
     assert "resume" not in arguments
     assert arguments[-2:] == ["--", "Produce exactly one video"]
-    assert "gpt-6.1-sol" in arguments
+    assert "claude-opus-5-6" in arguments
     assert "mcp_servers.chrome-devtools.enabled=false" not in arguments
     assert start.call_args.kwargs["env"]["CLAWDE_AGENT_NAME"] == "shorts-production"
     assert start.call_args.kwargs["env"]["SHORTS_BROWSER_RUN"].endswith("-0900")
@@ -180,3 +180,24 @@ def test_unavailable_browser_does_not_spend_a_production_session(tmp_path, monke
     assert result == {"status": "skipped", "reason": "Shorts browser unavailable"}
     start.assert_not_called()
     assert not (tmp_path / "runs").exists()
+
+
+def test_last_message_of_the_agent_is_kept_from_its_run_directory(
+    tmp_path, monkeypatch
+):
+    launch = shorts_runner.subprocess.Popen
+    agent_launcher(tmp_path, monkeypatch, 0)
+    monkeypatch.setattr(shorts_runner.subprocess, "Popen", launch)
+    claude = tmp_path / "claude"
+    claude.write_text(
+        "#!/bin/sh\n"
+        "echo plain warning >&2\n"
+        """echo '{"type": "result", "result": "Waiting for the render"}'\n"""
+        """printf '{"type": "result", "result": "%s"}\\n' "$(basename "$PWD")"\n"""
+    )
+    claude.chmod(0o700)
+    monkeypatch.setenv("SHORTS_CLAUDE", str(claude))
+    result = shorts_runner.start_run(tmp_path, 9, configuration())
+    [directory] = (tmp_path / "runs").iterdir()
+    assert result["status"] == "agent_finished"
+    assert (directory / "agent-result.txt").read_text() == directory.name

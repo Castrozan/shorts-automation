@@ -23,7 +23,7 @@ def configuration():
     return {
         "timezone": "America/Sao_Paulo",
         "hours": [9, 15, 21],
-        "model": "gpt-6.1-sol",
+        "model": "claude-opus-5-6",
         "channel_id": "authorized-channel",
         "browser_profile": "shorts",
         "browser_profile_id": "authorized-profile",

@@ -1,4 +1,5 @@
 import fcntl
+import json
 import os
 import signal
 import subprocess
@@ -71,39 +72,44 @@ def claim_slot(root, slot, configuration):
     return SlotClaim(directory, None)
 
 
-def agent_arguments(directory, configuration):
+def agent_arguments(configuration):
     return [
-        os.environ["SHORTS_CODEX"],
-        "exec",
-        "--skip-git-repo-check",
-        "-C",
-        str(directory),
+        os.environ["SHORTS_CLAUDE"],
+        "--print",
+        "--verbose",
+        "--output-format",
+        "stream-json",
         "--model",
         configuration["model"],
-        "-c",
-        'model_reasoning_effort="high"',
-        "-c",
-        'web_search="live"',
-        "-c",
-        'plugins."betha-chrome-devtools@betha-agent-marketplace".mcp_servers.chrome-devtools.enabled=false',
-        "-c",
-        'plugins."betha-desenvolvimento@betha-agent-marketplace".mcp_servers.chrome-devtools.enabled=false',
-        "-c",
-        'approval_policy="never"',
-        "--sandbox",
-        "danger-full-access",
-        "--json",
-        "--output-last-message",
-        str(directory / "agent-result.txt"),
+        "--effort",
+        "high",
+        "--permission-mode",
+        "bypassPermissions",
+        "--strict-mcp-config",
+        "--disallowedTools",
+        "Agent,Workflow",
         "--",
         Path(os.environ["SHORTS_GOAL_PROMPT"]).read_text().strip(),
     ]
 
 
+def final_agent_message(events):
+    message = ""
+    for line in events.read_text().splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "result":
+            message = event.get("result", "")
+    return message
+
+
 def execute_agent(directory, configuration):
     with (directory / "agent-events.jsonl").open("w") as output:
         process = subprocess.Popen(
-            agent_arguments(directory, configuration),
+            agent_arguments(configuration),
+            cwd=directory,
             stdout=output,
             stderr=subprocess.STDOUT,
             start_new_session=True,
@@ -115,13 +121,16 @@ def execute_agent(directory, configuration):
         )
         try:
             returncode = process.wait(timeout=7200)
-            return "agent_finished" if returncode == 0 else "needs_inspection"
         except subprocess.TimeoutExpired:
             terminate_agent(process)
-            return "needs_inspection"
+            returncode = None
         except BaseException:
             terminate_agent(process)
             raise
+    (directory / "agent-result.txt").write_text(
+        final_agent_message(directory / "agent-events.jsonl")
+    )
+    return "agent_finished" if returncode == 0 else "needs_inspection"
 
 
 def terminate_agent(process):
