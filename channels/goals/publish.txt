@@ -1,0 +1,5 @@
+Publish the verified film once. Read episode.json, verification.json and $SHORTS_PUBLISHING. Do not change the film, and do not reopen the idea.
+
+Record the dispatch, upload once to the exact channel in config.json, declare the audience and synthetic content truthfully, publish, then run `shorts-production complete`. After a timeout or an unclear result, inspect Studio and the journal before anything else and never upload twice. Write hold.json with the exact reason when publication is not possible.
+
+Finish with the public URL and the measured usage.

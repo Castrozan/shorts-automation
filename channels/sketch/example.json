@@ -1,0 +1,424 @@
+{
+  "title": [
+    "GETTING A SNACK",
+    "QUIETLY"
+  ],
+  "duration": 17.8,
+  "voices": [
+    {
+      "clip": "nobody.wav",
+      "at": 0.3
+    },
+    {
+      "clip": "easy.wav",
+      "at": 4.0
+    },
+    {
+      "clip": "oneonly.wav",
+      "at": 9.6
+    },
+    {
+      "clip": "amateur.wav",
+      "at": 15.5
+    }
+  ],
+  "captions": [
+    {
+      "text": "NOBODY WILL HEAR",
+      "at": 0.4,
+      "until": 3.1
+    },
+    {
+      "text": "TOO EASY",
+      "at": 4.1,
+      "until": 5.7
+    },
+    {
+      "text": "JUST... ONE",
+      "at": 9.7,
+      "until": 11.7
+    },
+    {
+      "text": "AMATEUR.",
+      "at": 15.6,
+      "until": 17.8
+    }
+  ],
+  "quakes": [
+    {
+      "at": 7.0,
+      "force": 0.13,
+      "decay": 0.8
+    },
+    {
+      "at": 12.0,
+      "force": 0.3,
+      "decay": 2.2
+    }
+  ],
+  "sounds": [
+    {
+      "kind": "step",
+      "at": 0.5
+    },
+    {
+      "kind": "step",
+      "at": 1.0
+    },
+    {
+      "kind": "step",
+      "at": 1.5
+    },
+    {
+      "kind": "step",
+      "at": 2.0
+    },
+    {
+      "kind": "step",
+      "at": 2.5
+    },
+    {
+      "kind": "latch",
+      "at": 3.6
+    },
+    {
+      "kind": "rustle",
+      "at": 7.0
+    },
+    {
+      "kind": "alarm",
+      "at": 8.0
+    },
+    {
+      "kind": "crunch",
+      "at": 12.0
+    },
+    {
+      "kind": "plates",
+      "at": 12.0
+    },
+    {
+      "kind": "click",
+      "at": 14.7
+    },
+    {
+      "kind": "cutlery",
+      "at": 15.1
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "set": "kitchen",
+      "cast": [
+        {
+          "name": "lead",
+          "pose": [
+            "sneakA",
+            "sneakB"
+          ],
+          "face": "sly",
+          "from": [
+            -1.0,
+            1.4
+          ],
+          "to": [
+            0.35,
+            1.2
+          ]
+        }
+      ],
+      "camera": {
+        "from": [
+          0.4,
+          2.3,
+          8.4
+        ],
+        "to": [
+          0.8,
+          2.3,
+          7.8
+        ],
+        "look": [
+          0.75,
+          2.25,
+          0
+        ]
+      }
+    },
+    {
+      "start": 3.3,
+      "set": "kitchen",
+      "opens": 0.3,
+      "cast": [
+        {
+          "name": "lead",
+          "pose": [
+            "reach"
+          ],
+          "face": "sly",
+          "from": [
+            0.3,
+            1.1
+          ]
+        }
+      ],
+      "camera": {
+        "from": [
+          0.6,
+          2.4,
+          6.6
+        ],
+        "to": [
+          0.6,
+          2.4,
+          6.0
+        ],
+        "look": [
+          0.75,
+          2.2,
+          0
+        ]
+      }
+    },
+    {
+      "start": 5.9,
+      "set": "kitchen",
+      "open": 1,
+      "cast": [
+        {
+          "name": "lead",
+          "pose": [
+            "holdBag"
+          ],
+          "face": "sly",
+          "from": [
+            0.6,
+            1.2
+          ]
+        }
+      ],
+      "camera": {
+        "from": [
+          0.6,
+          2.1,
+          5.2
+        ],
+        "to": [
+          0.6,
+          2.1,
+          4.8
+        ],
+        "look": [
+          0.6,
+          1.95,
+          0
+        ]
+      }
+    },
+    {
+      "start": 7.0,
+      "set": "kitchen",
+      "open": 1,
+      "cast": [
+        {
+          "name": "lead",
+          "pose": [
+            "holdBag"
+          ],
+          "face": "horror",
+          "from": [
+            0.6,
+            1.2
+          ],
+          "tremble": true
+        }
+      ],
+      "camera": {
+        "from": [
+          0.6,
+          2.2,
+          4.4
+        ],
+        "look": [
+          0.6,
+          2.1,
+          0
+        ]
+      }
+    },
+    {
+      "start": 7.9,
+      "set": "street",
+      "camera": {
+        "from": [
+          0.3,
+          2.9,
+          9.5
+        ],
+        "to": [
+          0.3,
+          2.9,
+          8.7
+        ],
+        "look": [
+          0.1,
+          2.3,
+          -2
+        ]
+      }
+    },
+    {
+      "start": 9.4,
+      "set": "kitchen",
+      "open": 1,
+      "cast": [
+        {
+          "name": "lead",
+          "pose": [
+            "holdBag"
+          ],
+          "face": "nervous",
+          "from": [
+            0.6,
+            1.2
+          ],
+          "tremble": true
+        }
+      ],
+      "camera": {
+        "from": [
+          0.6,
+          2.3,
+          4.9
+        ],
+        "to": [
+          0.6,
+          2.35,
+          4.2
+        ],
+        "look": [
+          0.6,
+          2.15,
+          0
+        ]
+      }
+    },
+    {
+      "start": 11.8,
+      "set": "kitchen",
+      "open": 1,
+      "platesFall": true,
+      "cast": [
+        {
+          "name": "lead",
+          "pose": [
+            "crunch"
+          ],
+          "face": "horror",
+          "from": [
+            0.6,
+            1.2
+          ]
+        }
+      ],
+      "camera": {
+        "from": [
+          0.1,
+          2.5,
+          6.6
+        ],
+        "look": [
+          0.1,
+          2.4,
+          0
+        ]
+      }
+    },
+    {
+      "start": 13.7,
+      "set": "kitchen",
+      "open": 1,
+      "platesFallen": true,
+      "cast": [
+        {
+          "name": "lead",
+          "pose": [
+            "crunch"
+          ],
+          "face": "horror",
+          "from": [
+            0.6,
+            1.2
+          ]
+        }
+      ],
+      "camera": {
+        "from": [
+          0.6,
+          2.3,
+          4.4
+        ],
+        "to": [
+          0.6,
+          2.3,
+          4.2
+        ],
+        "look": [
+          0.6,
+          2.15,
+          0
+        ]
+      }
+    },
+    {
+      "start": 14.7,
+      "set": "kitchen",
+      "open": 1,
+      "lamp": true,
+      "platesFallen": true,
+      "cast": [
+        {
+          "name": "sister",
+          "pose": [
+            "dine"
+          ],
+          "face": "bored",
+          "from": [
+            -3.15,
+            0.8
+          ],
+          "height": 3.1
+        },
+        {
+          "name": "lead",
+          "pose": [
+            "holdBag"
+          ],
+          "face": "shock",
+          "from": [
+            -1.15,
+            0.5
+          ]
+        }
+      ],
+      "camera": {
+        "from": [
+          -2.25,
+          2.6,
+          9.4
+        ],
+        "to": [
+          -2.35,
+          2.5,
+          8.6
+        ],
+        "look": [
+          -2.3,
+          1.95,
+          0
+        ]
+      }
+    }
+  ]
+}

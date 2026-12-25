@@ -1,0 +1,9 @@
+Decide and write today's Short for this channel. Read $SHORTS_CHANNEL/identity.md, $SHORTS_CHANNEL/episode.md, the newest five notes in $SHORTS_STATE_DIRECTORY/lessons and history.json. Nothing else in the repository is needed.
+
+1. Read the public view counts of this channel's published videos and compare videos of the same age. Write one lesson to $SHORTS_STATE_DIRECTORY/lessons/DATE.md: what changed, the numbers, and whether to keep it. Say unknown when a number is missing.
+2. Find three recent successful Shorts in this style. Note the first second, the turn and the ending of each. Learn the structure, never retell the joke.
+3. Write ten ideas in one line each. Reject any idea close to history.json, any ending a viewer would guess, and any group as the target. Keep the best three as candidates and choose one.
+4. Name the one thing this video tests against the earlier ones.
+5. Reserve the topic with `shorts-production reserve --episode-file episode.json`, then write script.json in the format of episode.md.
+
+Finish with episode.json holding topic_key, title, summary, candidates, references and the tested change, and with script.json. Write hold.json with the reason if no idea is good enough. Do not record voices, render or open the browser.
