@@ -95,6 +95,8 @@ def encode_for_upload(rendered, final, duration):
             "-y",
             "-i",
             str(rendered),
+            "-af",
+            "loudnorm=I=-14:TP=-1.5:LRA=11",
             "-c:v",
             "libx264",
             "-preset",
@@ -123,6 +125,15 @@ def encode_for_upload(rendered, final, duration):
     )
 
 
+def check_film(film):
+    checked = subprocess.run(
+        ["media-film", "check", str(film)], capture_output=True, text=True
+    )
+    if not checked.stdout:
+        raise ValueError(f"Film check failed: {checked.stderr[-400:]}")
+    return json.loads(checked.stdout)["findings"]
+
+
 def make_film(library, source, project):
     project = Path(project)
     episode = prepare_project(library, source, project)
@@ -130,18 +141,11 @@ def make_film(library, source, project):
     subprocess.run(
         ["media-film", "render", str(project), "--out", str(rendered)], check=True
     )
-    checked = json.loads(
-        subprocess.run(
-            ["media-film", "check", str(rendered)],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout
-    )
     final = project / "final.mp4"
     encode_for_upload(rendered, final, episode["duration"])
+    shutil.copyfile(rendered.with_suffix(".json"), final.with_suffix(".json"))
     return {
         "video": str(final),
         "duration_seconds": episode["duration"],
-        "findings": checked["findings"],
+        "findings": check_film(final),
     }
