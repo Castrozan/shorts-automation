@@ -1,0 +1,9 @@
+[package]
+name = "shorts-metronome-board"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+fframes = { path = "/home/zanoni/clawde/shorts/native-kit/fframes/fframes", features = ["cli", "build-portable"] }
+
+[workspace]

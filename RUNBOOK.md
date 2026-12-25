@@ -26,6 +26,22 @@ yt-dlp --skip-download --no-warnings --ignore-errors --ignore-no-formats-error \
   --print "%(.{webpage_url,title,channel,channel_follower_count,upload_date,duration,view_count})j" "ytsearch10:QUERY #shorts"
 ```
 
+### Quality bar
+
+Before choosing a treatment, read `~/clawde/shorts/creative-direction.md` in full, extract a contact sheet from every
+video in `~/clawde/shorts/creative-references/` and look at each one. The new Short must match their finish: detailed
+illustrated subjects with shading, texture and lighting, a composed setting with depth, a new scene or shot distance
+every few seconds, camera movement, word-timed captions, directed narration, original music and sound effects.
+A few flat shapes on a plain background, one unchanged scene or large empty areas fail this bar.
+
+`reference-composition/` beside this runbook is the source of the published metronome Short: `src/artwork.rs` for
+layered artwork, gradients, camera and scenes, `src/main.rs` for timing and captions, `prepare_audio.py` for the edited
+voice, music, effects and ducking. Reuse its structure and level of detail, never its subject or look.
+
+After rendering, place a contact sheet of the new video beside the references and compare finish, scene variety and
+use of the frame. Improve and render again until it holds up; hold the episode if it cannot. Record the comparison as
+evidence for `visual_storytelling`.
+
 ### Style and voice
 
 Choose any original faceless style supported by research. Build visual explanations, character action, demonstrations or
@@ -41,8 +57,9 @@ recompile the SDK. From the run directory, compile only with
 `shorts-production build --manifest composition/Cargo.toml`. It reuses the one shared compiled SDK, saves
 `evidence/build.stdout` and `evidence/build.stderr`, writes `bin/<package>` and prints its hash. Never set
 `CARGO_TARGET_DIR`, keep or copy a build cache, or call `rustc` directly; every Cargo target directory left in a run is
-deleted when the run ends. Use the SDK's built-in CPU renderer with an MPEG4 intermediate, then encode the final
-H264/yuv420p video with installed FFmpeg.
+deleted when the run ends. Use the SDK's built-in CPU renderer with an MPEG4 intermediate and set `qmin: 1` and
+`qmax: 3` in its video `EncoderOptions`, because the defaults leave visible blocks around moving edges. Encode the final
+H264/yuv420p video with installed FFmpeg at `-crf 17`.
 
 Discover the live voice contract using `media-speech providers`, `voices --provider elevenlabs` and
 `usage --provider elevenlabs`; usage can take about a minute to show a new generation. Direct an expressive American
