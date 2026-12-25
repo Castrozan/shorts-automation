@@ -96,7 +96,7 @@ def encode_for_upload(rendered, final, duration):
             "-i",
             str(rendered),
             "-af",
-            "loudnorm=I=-14:TP=-1.5:LRA=11",
+            "loudnorm=I=-14:TP=-3:LRA=11,aresample=48000,alimiter=limit=0.7:level=false",
             "-c:v",
             "libx264",
             "-preset",

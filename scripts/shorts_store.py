@@ -9,16 +9,6 @@ RUN_STATUS_FILENAME = "status.json"
 PUBLICATION_FILENAME = "publication.json"
 
 
-PREVIOUS_TOPICS = (
-    ("military-bat-bombs", "Military bat bombs", "WE83gO4lIfs"),
-    ("dead-salmon-brain-scan", "Dead salmon brain scan", "mTuwisp5jr8"),
-    ("paper-folding-moon", "Paper folding to the Moon", "jbCl-QMs0M0"),
-    ("ice-cream-history", "History of ice cream", None),
-    ("zipper-failure", "Zipper failure mechanism", None),
-    ("dotfiles-repository", "Dotfiles repository explainer", None),
-)
-
-
 def timestamp():
     return datetime.now(timezone.utc).isoformat()
 
@@ -53,21 +43,6 @@ class TopicStore:
             "summary TEXT NOT NULL, run_id TEXT UNIQUE, status TEXT NOT NULL, "
             "video_id TEXT UNIQUE, created_at TEXT NOT NULL)"
         )
-        with self.connection:
-            self.connection.executemany(
-                "INSERT OR IGNORE INTO topics VALUES (?, ?, ?, NULL, ?, ?, ?)",
-                [
-                    (
-                        key,
-                        title,
-                        title,
-                        "published" if video else "retired",
-                        video,
-                        timestamp(),
-                    )
-                    for key, title, video in PREVIOUS_TOPICS
-                ],
-            )
 
     def history(self):
         return [dict(row) for row in self.connection.execute("SELECT * FROM topics")]
