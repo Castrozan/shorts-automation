@@ -18,7 +18,8 @@ age, three candidate topics, their viewer payoff and factual boundaries. Use at 
 prior public releases at day 1, day 7 and day 28 when due; save dated performance snapshots and use available retention
 evidence to revise the next choice. Missing Studio analytics remain unknown; owner playback checks are not organic views.
 
-Find existing videos with the command below, one JSON line per video; built-in web search omits most of these figures.
+Find existing videos with the command below; built-in web search omits most of these figures. It prints one JSON line per
+video over about half a minute: wait for it to exit before judging the results, and skip videos longer than a Short.
 
 ```bash
 yt-dlp --skip-download --no-warnings --ignore-errors --ignore-no-formats-error \
