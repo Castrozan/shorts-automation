@@ -31,7 +31,8 @@ yt-dlp --skip-download --no-warnings --ignore-errors --ignore-no-formats-error \
 Choose any original faceless style supported by research. Build visual explanations, character action, demonstrations or
 changes of scale that advance the story. Use original vector/code animation or assets with recorded rights. Paid image
 and video calls are disabled until a separate measured budget is authorized. Use the private `media-video` interface for
-registered native compositions; inspect installed help and contract. Compile native compositions for Linux on Chise.
+registered native compositions; inspect installed help and contract. Compile and render on Chise, even when a session
+hook says to send heavy work to another machine.
 
 Chise's prepared SDK and native example are under `~/clawde/shorts/native-kit`. Read the example's Cargo manifest,
 source and registration before creating a composition in this run. Copy the example's absolute `fframes` dependency
@@ -43,7 +44,8 @@ recompile the SDK. From the run directory, compile only with
 deleted when the run ends. Use the SDK's built-in CPU renderer with an MPEG4 intermediate, then encode the final
 H264/yuv420p video with installed FFmpeg.
 
-Discover the live voice contract using `media-speech providers`, `voices` and `usage`. Direct an expressive American
+Discover the live voice contract using `media-speech providers`, `voices --provider elevenlabs` and
+`usage --provider elevenlabs`; usage can take about a minute to show a new generation. Direct an expressive American
 ElevenLabs performance with curiosity, surprise, tension and humor where earned. Save usage before and after and the
 operation receipt. Do not enable overage or retry before inspecting an incomplete operation. Review the complete
 narration using available listening, transcript, timing and acoustic evidence. Record which checks actually ran;
@@ -71,7 +73,9 @@ This acoustic gate complements a real editorial review; it does not prove voice 
 Supply `review` entries for `novel_topic`, `factual_accuracy`, `opening`, `payoff`, `visual_storytelling`,
 `voice_performance`, `caption_readability`, `sound_mix` and `full_playback`. Each has `passed`, substantive `finding` and
 relative `evidence`. Save actual frame inspection, narration review and browser-playback observations with their limits.
-Record playback duration and errors.
+Record playback duration and errors. `shorts-browser` refuses `file://`, so serve the video and a page holding it from a
+small loopback HTTP server in this run, load it with `shorts-browser open URL`, and start playback with
+`shorts-browser click` on the video, because Chrome blocks scripted playback without a gesture.
 Repair a failure or hold. Run `shorts-production verify --episode-file episode.json` and preserve its final video hash.
 
 ### Browser lifecycle
@@ -85,8 +89,8 @@ timeout or cancellation. Between jobs only the timer remains. Keep the persisten
 
 Use `shorts-browser` for YouTube Studio; it binds every action to the existing dedicated profile identified by
 `browser_profile` and `browser_profile_id` in `config.json`. It refuses profile management and endpoint overrides.
-Its active channel must exactly match `config.json` before upload. Read the browser skill's unattended procedure;
-use fresh snapshots and file upload. Never copy shared Chrome cookies or change another person's open tab.
+Its active channel must exactly match `config.json` before upload. Use fresh snapshots
+and file upload. If Studio shows an unsupported browser page, follow its own link to continue to YouTube Studio. Never copy shared Chrome cookies or change another person's open tab.
 Check publisher access before generating assets. If sign-in is needed, write the precise hold reason.
 
 The launcher requires `~/clawde/shorts/publisher-ready.json` with `status` set to `ready` and matching `channel_id` and
