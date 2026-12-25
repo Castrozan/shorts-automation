@@ -18,8 +18,12 @@ age, three candidate topics, their viewer payoff and factual boundaries. Use at 
 prior public releases at day 1, day 7 and day 28 when due; save dated performance snapshots and use available retention
 evidence to revise the next choice. Missing Studio analytics remain unknown; owner playback checks are not organic views.
 
-Find existing videos with `yt-dlp --flat-playlist -J "ytsearch20:QUERY"`, then read each candidate's channel size, release
-date, length and views with `yt-dlp -J URL`. Built-in web search omits most of these figures.
+Find existing videos with the command below, one JSON line per video; built-in web search omits most of these figures.
+
+```bash
+yt-dlp --skip-download --ignore-errors \
+  --print "%(.{webpage_url,title,channel,channel_follower_count,upload_date,duration,view_count})j" "ytsearch10:QUERY"
+```
 
 ### Style and voice
 
