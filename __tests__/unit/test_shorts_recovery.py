@@ -10,7 +10,11 @@ from shorts_store import TopicStore, write_document
 
 @pytest.fixture
 def held_run(tmp_path):
-    config = {"timezone": "America/Sao_Paulo", "hours": [9, 15, 21]}
+    config = {
+        "timezone": "America/Sao_Paulo",
+        "hours": [9, 15, 21],
+        "recovery_stages": [],
+    }
     run = tmp_path / "runs" / "2026-10-10-0900"
     run.mkdir(parents=True)
     episode = {
@@ -83,10 +87,9 @@ def test_each_recovery_runs_once_and_records_its_actual_outcome(
     shorts_recovery.queue_recoveries(root, [run.name], config)
     monkeypatch.setattr(shorts_recovery, "window_available", lambda config: True)
     monkeypatch.setattr(shorts_runner, "publisher_readiness", lambda *args: None)
-    monkeypatch.setenv("SHORTS_RECOVERY_GOAL", "/recovery-goal.txt")
     calls = []
 
-    def execute(directory, configuration):
+    def execute(directory, configuration, stages):
         calls.append(directory)
         assert not (directory / "hold.json").exists()
         write_document(directory / "status.json", {"status": outcome})

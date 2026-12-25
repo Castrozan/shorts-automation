@@ -6,9 +6,12 @@ import pytest
 import shorts_quality
 
 
+FACTUAL = {"factual": True, "minimum_seconds": 20}
+
+
 def test_missing_research_blocks_media_verification(tmp_path):
     with pytest.raises(ValueError, match="Missing research"):
-        shorts_quality.verify_episode(tmp_path, {})
+        shorts_quality.verify_episode(tmp_path, {}, FACTUAL)
 
 
 def test_evidence_cannot_escape_run_directory(tmp_path):
@@ -27,7 +30,7 @@ def test_oversized_video_is_rejected_before_probe_or_dispatch(tmp_path, monkeypa
     probe = Mock()
     monkeypatch.setattr(shorts_quality, "command", probe)
     with pytest.raises(ValueError, match="25 MiB"):
-        shorts_quality.verify_episode(tmp_path, {})
+        shorts_quality.verify_episode(tmp_path, {}, FACTUAL)
     probe.assert_not_called()
 
 
@@ -58,3 +61,14 @@ def test_publication_url_must_be_youtube(monkeypatch):
     with pytest.raises(ValueError, match="direct YouTube"):
         shorts_quality.verify_publication("https://example.com/video", "expected")
     run.assert_not_called()
+
+
+def test_a_joke_needs_no_primary_source_but_a_fact_does():
+    evidence = [
+        {"url": f"https://example.com/{index}", "finding": "A substantive finding here"}
+        for index in range(3)
+    ]
+    joke = {"references": evidence, "candidates": ["a", "b", "c"]}
+    shorts_quality.validate_research(joke, factual=False)
+    with pytest.raises(ValueError, match="Missing research: sources"):
+        shorts_quality.validate_research(joke, factual=True)

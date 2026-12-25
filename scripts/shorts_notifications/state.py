@@ -2,11 +2,11 @@ import json
 import os
 import re
 import stat
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 RECIPIENT = "castro.lucas290@gmail.com"
-CHANNEL = "UC6Vso0wnLrqyf60Nn-rrpfw"
 ENABLED_AT = "2026-10-10T00:00:00+00:00"
 
 
@@ -39,14 +39,14 @@ def timestamp():
     return datetime.now(timezone.utc).isoformat()
 
 
-def publication_event(directory):
+def publication_event(directory, channel_id):
     if directory.resolve() != directory:
         raise ValueError("Symlinked publication directory")
     publication = read_json(directory / "publication.json")
     status = read_json(directory / "status.json")
     if publication["status"] != "published" or status != publication:
         raise ValueError("Publication is not complete")
-    if read_json(directory / "config.json")["channel_id"] != CHANNEL:
+    if read_json(directory / "config.json")["channel_id"] != channel_id:
         raise ValueError("Unexpected publication channel")
     return event_for(directory, publication)
 
@@ -71,18 +71,18 @@ def event_for(directory, publication):
     }
 
 
-def recent_runs(root, now=None):
+def recent_runs(root, hours, now=None):
     today = (now or datetime.now(ZoneInfo("America/Sao_Paulo"))).date()
     for offset in range(7):
         day = today - timedelta(days=offset)
-        for hour in (9, 15, 21):
+        for hour in hours:
             yield root / "runs" / f"{day.isoformat()}-{hour:02d}00"
 
 
-def collect(root, ledger):
-    for directory in recent_runs(root):
+def collect(channel, ledger):
+    for directory in recent_runs(Path(channel["state_directory"]), channel["hours"]):
         try:
-            event = publication_event(directory)
+            event = publication_event(directory, channel["channel_id"])
         except (OSError, ValueError, KeyError, TypeError):
             continue
         target = ledger / f"{event['video_id']}.json"

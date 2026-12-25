@@ -3,6 +3,7 @@ import json
 import os
 import signal
 import subprocess
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import NamedTuple
@@ -18,6 +19,8 @@ from shorts_store import (
     timestamp,
     write_document,
 )
+
+RUN_TIMEOUT_SECONDS = 7200
 
 
 class SlotClaim(NamedTuple):
@@ -72,7 +75,7 @@ def claim_slot(root, slot, configuration):
     return SlotClaim(directory, None)
 
 
-def agent_arguments(configuration):
+def agent_arguments(stage):
     return [
         os.environ["SHORTS_CLAUDE"],
         "--print",
@@ -80,16 +83,16 @@ def agent_arguments(configuration):
         "--output-format",
         "stream-json",
         "--model",
-        configuration["model"],
+        stage["model"],
         "--effort",
-        "high",
+        stage["effort"],
         "--permission-mode",
         "bypassPermissions",
         "--strict-mcp-config",
         "--disallowedTools",
         "Agent,Workflow",
         "--",
-        Path(os.environ["SHORTS_GOAL_PROMPT"]).read_text().strip(),
+        Path(stage["goal"]).read_text().strip(),
     ]
 
 
@@ -105,32 +108,49 @@ def final_agent_message(events):
     return message
 
 
-def execute_agent(directory, configuration):
-    with (directory / "agent-events.jsonl").open("w") as output:
-        process = subprocess.Popen(
-            agent_arguments(configuration),
-            cwd=directory,
-            stdout=output,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-            env=dict(
-                os.environ,
-                CLAWDE_AGENT_NAME="shorts-production",
-                SHORTS_BROWSER_RUN=str(directory),
-            ),
-        )
-        try:
-            returncode = process.wait(timeout=7200)
-        except subprocess.TimeoutExpired:
-            terminate_agent(process)
-            returncode = None
-        except BaseException:
-            terminate_agent(process)
-            raise
-    (directory / "agent-result.txt").write_text(
-        final_agent_message(directory / "agent-events.jsonl")
+def execute_stage(directory, stage, output, deadline):
+    process = subprocess.Popen(
+        agent_arguments(stage),
+        cwd=directory,
+        stdout=output,
+        stderr=subprocess.STDOUT,
+        start_new_session=True,
+        env=dict(
+            os.environ,
+            CLAWDE_AGENT_NAME="shorts-production",
+            SHORTS_BROWSER_RUN=str(directory),
+        ),
     )
-    return "agent_finished" if returncode == 0 else "needs_inspection"
+    try:
+        return process.wait(timeout=max(0, deadline - time.monotonic()))
+    except subprocess.TimeoutExpired:
+        terminate_agent(process)
+        return None
+    except BaseException:
+        terminate_agent(process)
+        raise
+
+
+def execute_stages(directory, stages):
+    deadline = time.monotonic() + RUN_TIMEOUT_SECONDS
+    with (directory / "agent-events.jsonl").open("w") as output:
+        for stage in stages:
+            if (directory / "hold.json").is_file():
+                break
+            if not all((directory / name).is_file() for name in stage["needs"]):
+                return "needs_inspection"
+            if execute_stage(directory, stage, output, deadline) != 0:
+                return "needs_inspection"
+    return "agent_finished"
+
+
+def execute_agent(directory, stages):
+    try:
+        return execute_stages(directory, stages)
+    finally:
+        (directory / "agent-result.txt").write_text(
+            final_agent_message(directory / "agent-events.jsonl")
+        )
 
 
 def terminate_agent(process):
@@ -164,13 +184,13 @@ def finish_run(directory, status):
     return previous
 
 
-def execute_run(directory, configuration):
+def execute_run(directory, configuration, stages):
     pages = browser_pages(directory, configuration)
     previous_handler = signal.signal(signal.SIGTERM, terminate_run)
     result = None
     try:
         pages.begin()
-        result = finish_run(directory, execute_agent(directory, configuration))
+        result = finish_run(directory, execute_agent(directory, stages))
         return result
     finally:
         try:
@@ -203,6 +223,6 @@ def start_run(root, slot, configuration):
         claim = claim_slot(root, slot, configuration)
         if claim.directory is None:
             return claim.skipped
-        result = execute_run(claim.directory, configuration)
+        result = execute_run(claim.directory, configuration, configuration["stages"])
         result["pruned_runs"] = prune_runs(root)
         return result

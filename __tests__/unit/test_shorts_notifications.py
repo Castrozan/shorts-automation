@@ -9,6 +9,9 @@ import pytest
 from shorts_notifications import mail, state
 
 
+CHANNEL_ID = "authorized-channel"
+
+
 @pytest.fixture
 def publication(tmp_path, monkeypatch):
     run = tmp_path / "runs" / "2026-10-10-0900"
@@ -22,21 +25,26 @@ def publication(tmp_path, monkeypatch):
     for name, value in {
         "publication": data,
         "status": data,
-        "config": {"channel_id": state.CHANNEL},
+        "config": {"channel_id": CHANNEL_ID},
         "episode": {"title": "The snake"},
     }.items():
         (run / f"{name}.json").write_text(json.dumps(value))
     (run / "recovery-attempts").mkdir()
     ledger = tmp_path / "ledger"
     ledger.mkdir()
-    monkeypatch.setattr(state, "recent_runs", lambda root: [run])
-    return tmp_path, run, ledger
+    monkeypatch.setattr(state, "recent_runs", lambda root, hours: [run])
+    channel = {
+        "state_directory": str(tmp_path),
+        "channel_id": CHANNEL_ID,
+        "hours": [9, 15, 21],
+    }
+    return channel, run, ledger
 
 
 def test_completed_publication_is_enqueued_once_and_keeps_recovered_slot(publication):
-    root, run, ledger = publication
-    state.collect(root, ledger)
-    state.collect(root, ledger)
+    channel, run, ledger = publication
+    state.collect(channel, ledger)
+    state.collect(channel, ledger)
     records = list(state.pending(ledger))
     assert len(records) == 1
     event = records[0][1]["event"]
@@ -62,26 +70,26 @@ def test_completed_publication_is_enqueued_once_and_keeps_recovered_slot(publica
 def test_incomplete_or_untrusted_publication_is_not_emailed(
     publication, file, field, value
 ):
-    root, run, ledger = publication
+    channel, run, ledger = publication
     path = run / f"{file}.json"
     document = json.loads(path.read_text())
     document[field] = value
     path.write_text(json.dumps(document))
     if file == "publication":
         (run / "status.json").write_text(json.dumps(document))
-    state.collect(root, ledger)
+    state.collect(channel, ledger)
     assert list(state.pending(ledger)) == []
 
 
 def test_transport_acceptance_is_durable_and_does_not_modify_publication(publication):
-    root, run, ledger = publication
+    channel, run, ledger = publication
     before = (run / "publication.json").read_bytes()
-    state.collect(root, ledger)
+    state.collect(channel, ledger)
     path, record = next(state.pending(ledger))
     server = Mock()
     mail.attempt(path, record, Path("unused"), lambda secret: server)
     assert state.read_json(path)["status"] == "sent"
-    state.collect(root, ledger)
+    state.collect(channel, ledger)
     assert list(state.pending(ledger)) == []
     server.send_message.assert_called_once()
     assert (run / "publication.json").read_bytes() == before
@@ -96,8 +104,8 @@ def test_transport_acceptance_is_durable_and_does_not_modify_publication(publica
     ],
 )
 def test_retries_only_follow_known_nonacceptance(publication, failure, expected):
-    root, run, ledger = publication
-    state.collect(root, ledger)
+    channel, run, ledger = publication
+    state.collect(channel, ledger)
     path, record = next(state.pending(ledger))
     server = Mock()
     server.send_message.side_effect = failure
@@ -108,8 +116,8 @@ def test_retries_only_follow_known_nonacceptance(publication, failure, expected)
 
 
 def test_auth_failure_can_retry_without_publication_retry(publication):
-    root, run, ledger = publication
-    state.collect(root, ledger)
+    channel, run, ledger = publication
+    state.collect(channel, ledger)
     path, record = next(state.pending(ledger))
     connect = Mock(side_effect=smtplib.SMTPAuthenticationError(535, b"Rejected"))
     mail.attempt(path, record, Path("unused"), connect)
@@ -121,8 +129,8 @@ def test_auth_failure_can_retry_without_publication_retry(publication):
 
 
 def test_crash_during_data_is_never_automatically_retried(publication):
-    root, run, ledger = publication
-    state.collect(root, ledger)
+    channel, run, ledger = publication
+    state.collect(channel, ledger)
     path, record = next(state.pending(ledger))
     server = Mock()
     server.send_message.side_effect = SystemExit
@@ -134,7 +142,7 @@ def test_crash_during_data_is_never_automatically_retried(publication):
 
 def test_discovery_is_bounded_to_twenty_one_scheduled_slots(tmp_path):
     now = datetime(2026, 10, 10, 18, tzinfo=ZoneInfo("America/Sao_Paulo"))
-    runs = list(state.recent_runs(tmp_path, now))
+    runs = list(state.recent_runs(tmp_path, [9, 15, 21], now))
     assert len(runs) == 21
     assert runs[0].name == "2026-10-10-0900"
     assert runs[-1].name == "2026-10-04-2100"
@@ -142,7 +150,7 @@ def test_discovery_is_bounded_to_twenty_one_scheduled_slots(tmp_path):
 
 @pytest.mark.parametrize("outcome", ["sent", "delivery_uncertain"])
 def test_existing_gmail_receipt_prevents_smtp_duplicate(publication, outcome):
-    root, run, ledger = publication
+    channel, run, ledger = publication
     receipt = {
         "status": outcome,
         "video_id": "hHHQZJKvxis",
@@ -150,6 +158,6 @@ def test_existing_gmail_receipt_prevents_smtp_duplicate(publication, outcome):
         "transport": "connected-gmail",
     }
     (run / "email-notification.json").write_text(json.dumps(receipt))
-    state.collect(root, ledger)
+    state.collect(channel, ledger)
     assert list(state.pending(ledger)) == []
     assert state.read_json(ledger / "hHHQZJKvxis.json")["status"] == outcome

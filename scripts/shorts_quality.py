@@ -9,7 +9,6 @@ from shorts_timing import validate_endings
 
 REVIEW_DIMENSIONS = (
     "novel_topic",
-    "factual_accuracy",
     "opening",
     "payoff",
     "visual_storytelling",
@@ -39,20 +38,26 @@ def inside_run(run_directory, value):
     return path
 
 
-def validate_research_counts(episode):
-    for field, minimum in (("sources", 2), ("references", 3), ("candidates", 3)):
+def validate_research_counts(episode, factual):
+    for field, minimum in (
+        ("sources", 2 if factual else 0),
+        ("references", 3),
+        ("candidates", 3),
+    ):
         if len(episode.get(field, [])) < minimum:
             raise ValueError(f"Missing research: {field}")
 
 
 def validate_research_urls(episode):
     for field in ("sources", "references"):
-        if len({source["url"] for source in episode[field]}) != len(episode[field]):
+        if len({source["url"] for source in episode.get(field, [])}) != len(
+            episode.get(field, [])
+        ):
             raise ValueError("Research URLs must be distinct")
 
 
 def validate_source_findings(episode):
-    for source in episode["sources"] + episode["references"]:
+    for source in episode.get("sources", []) + episode["references"]:
         if (
             urlparse(source["url"]).scheme != "https"
             or len(source["finding"].strip()) < 20
@@ -60,16 +65,21 @@ def validate_source_findings(episode):
             raise ValueError("Research requires HTTPS sources and substantive findings")
 
 
-def validate_research(episode):
-    validate_research_counts(episode)
+def validate_research(episode, factual):
+    validate_research_counts(episode, factual)
     validate_research_urls(episode)
     validate_source_findings(episode)
-    if not any(source.get("primary") is True for source in episode["sources"]):
+    if factual and not any(
+        source.get("primary") is True for source in episode["sources"]
+    ):
         raise ValueError("At least one primary factual source is required")
 
 
-def validate_review_findings(run_directory, episode):
-    for dimension in REVIEW_DIMENSIONS:
+def validate_review_findings(run_directory, episode, factual):
+    for dimension in (
+        *REVIEW_DIMENSIONS,
+        "factual_accuracy" if factual else "original_joke",
+    ):
         review = episode.get("review", {}).get(dimension, {})
         if (
             review.get("passed") is not True
@@ -87,9 +97,9 @@ def validate_beats(run_directory, episode):
         inside_run(run_directory, beat["frame"])
 
 
-def validate_review(run_directory, episode):
-    validate_research(episode)
-    validate_review_findings(run_directory, episode)
+def validate_review(run_directory, episode, factual):
+    validate_research(episode, factual)
+    validate_review_findings(run_directory, episode, factual)
     validate_beats(run_directory, episode)
     return inside_run(run_directory, episode["video"])
 
@@ -117,8 +127,8 @@ def validate_audio(audio):
         raise ValueError("Expected AAC at 48 kHz")
 
 
-def verify_episode(run_directory, episode):
-    video = validate_review(run_directory, episode)
+def verify_episode(run_directory, episode, configuration):
+    video = validate_review(run_directory, episode, configuration["factual"])
     if video.stat().st_size > 25 * 1024 * 1024:
         raise ValueError("Final video exceeds the browser's 25 MiB upload limit")
     media = json.loads(
@@ -140,8 +150,11 @@ def verify_episode(run_directory, episode):
     validate_picture(picture)
     validate_audio(audio)
     duration = float(media["format"]["duration"])
-    if not math.isfinite(duration) or not 20 <= duration <= 180:
-        raise ValueError("Short duration must be between 20 and 180 seconds")
+    if (
+        not math.isfinite(duration)
+        or not configuration["minimum_seconds"] <= duration <= 180
+    ):
+        raise ValueError("Short duration is outside the channel limits")
     if abs(int(picture["nb_read_frames"]) - duration * 30) > 2:
         raise ValueError("Unexpected decoded frame count")
     narration = inside_run(run_directory, episode["narration"]["file"])

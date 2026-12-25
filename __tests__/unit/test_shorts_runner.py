@@ -8,6 +8,9 @@ import shorts_runner
 from shorts_store import read_document, write_document
 
 
+ONE_STAGE = {"stages": [{"needs": []}]}
+
+
 @pytest.fixture
 def production_run(tmp_path, monkeypatch):
     directory = tmp_path / "runs" / "morning"
@@ -41,9 +44,9 @@ def test_browser_pages_are_cleaned_after_every_agent_outcome(
     if outcome == "interrupt":
         process.wait.side_effect = [SystemExit(128 + signal.SIGTERM), 0]
         with pytest.raises(SystemExit):
-            shorts_runner.start_run(tmp_path, 9, {})
+            shorts_runner.start_run(tmp_path, 9, ONE_STAGE)
     else:
-        result = shorts_runner.start_run(tmp_path, 9, {})
+        result = shorts_runner.start_run(tmp_path, 9, ONE_STAGE)
         assert (
             result["status"]
             == {
@@ -64,14 +67,14 @@ def test_build_cache_left_by_the_agent_does_not_outlive_the_run(
     cache = directory / "build-cache"
     cache.mkdir()
     (cache / "CACHEDIR.TAG").write_text("Signature")
-    shorts_runner.start_run(tmp_path, 9, {})
+    shorts_runner.start_run(tmp_path, 9, ONE_STAGE)
     assert not cache.exists()
 
 
 def test_cleanup_error_is_recorded_for_inspection(tmp_path, production_run):
     directory, pages, process = production_run
     pages.cleanup.side_effect = ValueError("browser unavailable")
-    result = shorts_runner.start_run(tmp_path, 9, {})
+    result = shorts_runner.start_run(tmp_path, 9, ONE_STAGE)
     assert result["browser_cleanup"] == "needs_inspection"
     assert read_document(directory / "browser-cleanup.json") == {
         "status": "needs_inspection",
@@ -85,17 +88,24 @@ def test_failed_page_initialization_cleans_up_without_spending_a_session(
     directory, pages, process = production_run
     pages.begin.side_effect = ValueError("leftovers could not be closed")
     with pytest.raises(ValueError, match="leftovers"):
-        shorts_runner.start_run(tmp_path, 9, {})
+        shorts_runner.start_run(tmp_path, 9, ONE_STAGE)
     pages.cleanup.assert_called_once()
     shorts_runner.subprocess.Popen.assert_not_called()
     assert read_document(directory / "status.json")["status"] == "needs_inspection"
 
 
-def configuration():
+def configuration(goal="goal.txt"):
     return {
+        "stages": [
+            {
+                "model": "claude-opus-5-6",
+                "effort": "high",
+                "goal": str(goal),
+                "needs": [],
+            }
+        ],
         "timezone": "America/Sao_Paulo",
         "hours": [9, 15, 21],
-        "model": "claude-opus-5-6",
         "channel_id": "authorized-channel",
         "browser_profile": "shorts",
         "browser_profile_id": "authorized-profile",
@@ -115,7 +125,7 @@ def agent_launcher(tmp_path, monkeypatch, returncode):
     prompt = tmp_path / "goal.txt"
     prompt.write_text("Produce exactly one video")
     monkeypatch.setenv("SHORTS_CLAUDE", "/bin/claude")
-    monkeypatch.setenv("SHORTS_GOAL_PROMPT", str(prompt))
+    monkeypatch.chdir(tmp_path)
     process = Mock()
     process.wait.return_value = returncode
     start = Mock(return_value=process)
@@ -201,3 +211,29 @@ def test_last_message_of_the_agent_is_kept_from_its_run_directory(
     [directory] = (tmp_path / "runs").iterdir()
     assert result["status"] == "agent_finished"
     assert (directory / "agent-result.txt").read_text() == directory.name
+
+
+@pytest.mark.parametrize(
+    ("first_stage_writes", "sessions", "status"),
+    [
+        ("script.json", 2, "agent_finished"),
+        ("hold.json", 1, "held"),
+        (None, 1, "needs_inspection"),
+    ],
+)
+def test_a_later_session_starts_only_from_the_earlier_handoff(
+    tmp_path, monkeypatch, first_stage_writes, sessions, status
+):
+    start = agent_launcher(tmp_path, monkeypatch, 0)
+
+    def launch(arguments, cwd, **options):
+        if first_stage_writes and start.call_count == 1:
+            write_document(cwd / first_stage_writes, {"reason": "written by a session"})
+        return start.return_value
+
+    start.side_effect = launch
+    settings = configuration()
+    [stage] = settings["stages"]
+    settings["stages"] = [stage, {**stage, "needs": ["script.json"]}]
+    assert shorts_runner.start_run(tmp_path, 9, settings)["status"] == status
+    assert start.call_count == sessions

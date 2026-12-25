@@ -73,7 +73,9 @@ def episode_command(action, root, path):
         }
     store.reservation(directory.name, episode["topic_key"])
     if action == "verify":
-        proof = verify_episode(directory, episode)
+        proof = verify_episode(
+            directory, episode, read_document(directory / "config.json")
+        )
         write_document(directory / "verification.json", proof)
         return proof
     proof = verified_video(directory, episode)
@@ -86,7 +88,7 @@ def build_parser():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="action", required=True)
     run = commands.add_parser("run")
-    run.add_argument("--slot", type=int, choices=[9, 15, 21])
+    run.add_argument("--slot", type=int)
     commands.add_parser("history")
     commands.add_parser("queue-recovery").add_argument(
         "--run-id", action="append", required=True
