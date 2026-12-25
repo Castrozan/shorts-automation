@@ -23,7 +23,7 @@ video over about half a minute: wait for it to exit before judging the results, 
 
 ```bash
 yt-dlp --skip-download --no-warnings --ignore-errors --ignore-no-formats-error \
-  --print "%(.{webpage_url,title,channel,channel_follower_count,upload_date,duration,view_count})j" "ytsearch10:QUERY"
+  --print "%(.{webpage_url,title,channel,channel_follower_count,upload_date,duration,view_count})j" "ytsearch10:QUERY #shorts"
 ```
 
 ### Style and voice
