@@ -237,3 +237,14 @@ def test_a_later_session_starts_only_from_the_earlier_handoff(
     settings["stages"] = [stage, {**stage, "needs": ["script.json"]}]
     assert shorts_runner.start_run(tmp_path, 9, settings)["status"] == status
     assert start.call_count == sessions
+
+
+def test_a_rehearsal_never_reaches_the_publishing_session(tmp_path, monkeypatch):
+    start = agent_launcher(tmp_path, monkeypatch, 0)
+    (tmp_path / "publisher-ready.json").unlink()
+    settings = configuration()
+    [stage] = settings["stages"]
+    settings["stages"] = [stage, {**stage, "model": "publishing-model"}]
+    assert shorts_runner.rehearse(tmp_path, settings)["status"] == "agent_finished"
+    assert start.call_count == 1
+    assert "publishing-model" not in start.call_args.args[0]

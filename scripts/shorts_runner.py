@@ -47,6 +47,16 @@ def publisher_readiness(root, configuration):
     return None
 
 
+def open_run(root, directory, configuration):
+    directory.mkdir(parents=True, mode=0o700)
+    write_document(directory / "history.json", TopicStore(root).history())
+    write_document(directory / "config.json", configuration)
+    write_document(
+        directory / RUN_STATUS_FILENAME,
+        {"status": "started", "started_at": timestamp()},
+    )
+
+
 def claim_slot(root, slot, configuration):
     now = datetime.now(ZoneInfo(configuration["timezone"]))
     selected = slot or now.hour
@@ -65,13 +75,7 @@ def claim_slot(root, slot, configuration):
                 "run_id": identifier,
             },
         )
-    directory.mkdir(parents=True, mode=0o700)
-    write_document(directory / "history.json", TopicStore(root).history())
-    write_document(directory / "config.json", configuration)
-    write_document(
-        directory / RUN_STATUS_FILENAME,
-        {"status": "started", "started_at": timestamp()},
-    )
+    open_run(root, directory, configuration)
     return SlotClaim(directory, None)
 
 
@@ -226,3 +230,13 @@ def start_run(root, slot, configuration):
         result = execute_run(claim.directory, configuration, configuration["stages"])
         result["pruned_runs"] = prune_runs(root)
         return result
+
+
+def rehearse(root, configuration):
+    started = datetime.now(ZoneInfo(configuration["timezone"]))
+    directory = root / "runs" / f"rehearsal-{started:%Y-%m-%d-%H%M%S}"
+    open_run(root, directory, configuration)
+    result = finish_run(
+        directory, execute_agent(directory, configuration["stages"][:-1])
+    )
+    return {**result, "directory": str(directory)}
