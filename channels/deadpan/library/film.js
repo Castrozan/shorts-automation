@@ -6,6 +6,20 @@ const lines = episode.lines.map((line) => line.text);
 
 export const film = { width: 1080, height: 1920, fps: 30, duration, cuts, hits, loop: false, samples: 16, shutter: 0.5 };
 
+async function loadRecordFonts() {
+  const faces = [
+    new FontFace("RecordSerif", `url(${new URL("./record-serif.ttf", import.meta.url)})`, { weight: "400 700" }),
+    new FontFace("RecordTypewriter", `url(${new URL("./record-typewriter.ttf", import.meta.url)})`),
+  ];
+  for (const face of await Promise.all(faces.map((face) => face.load()))) document.fonts.add(face);
+}
+
+function recordFontSize(pen) {
+  pen.font = "700 100px RecordSerif";
+  const widest = Math.max(...lines.map((line) => pen.measureText(line).width));
+  return Math.min(56, Math.floor((880 / widest) * 100));
+}
+
 function paintCard(canvas, visibleLines, stamped) {
   const pen = canvas.getContext("2d");
   pen.clearRect(0, 0, 1000, 1100);
@@ -22,13 +36,13 @@ function paintCard(canvas, visibleLines, stamped) {
     pen.fillRect(random() * 1000, random() * (height - 8), 2 + random() * 5, 2);
   }
   pen.fillStyle = "#1d1a17";
-  pen.font = "600 34px 'Courier New'";
+  pen.font = "34px RecordTypewriter";
   pen.fillText(episode.record, 60, 78);
   pen.textAlign = "right";
   pen.fillText(episode.entry, 940, 78);
   pen.textAlign = "left";
   pen.fillRect(60, 102, 880, 4);
-  pen.font = "700 54px Georgia";
+  pen.font = `700 ${recordFontSize(pen)}px RecordSerif`;
   lines.slice(0, visibleLines).forEach((line, i) => pen.fillText(line, 60, 190 + i * 78));
   if (stamped) {
     pen.save();
@@ -37,7 +51,7 @@ function paintCard(canvas, visibleLines, stamped) {
     pen.strokeStyle = pen.fillStyle = "rgba(168,38,28,.82)";
     pen.lineWidth = 7;
     pen.strokeRect(-125, -42, 250, 84);
-    pen.font = "800 44px 'Courier New'";
+    pen.font = "44px RecordTypewriter";
     pen.textAlign = "center";
     pen.fillText(episode.stamp, 0, 15);
     pen.restore();
@@ -46,6 +60,7 @@ function paintCard(canvas, visibleLines, stamped) {
 
 export async function createFilm(shot) {
   const { THREE } = shot;
+  await loadRecordFonts();
   const random = seededRandom(episode.seed);
   shot.renderer.shadowMap.enabled = true;
   shot.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -89,16 +104,12 @@ export async function createFilm(shot) {
   trackGeometry.computeVertexNormals();
   const wood = new THREE.MeshStandardMaterial({ color: episode.colors.track, roughness: 0.5, side: THREE.DoubleSide });
   const darkWood = new THREE.MeshStandardMaterial({ color: 0x5b3420, roughness: 0.65 });
-  const brass = new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 1, roughness: 0.25 });
   const solid = (geometry, material) => { const mesh = new THREE.Mesh(geometry, material); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); return mesh; };
   solid(trackGeometry, wood);
   for (let i = 1; i < 60; i += 1) {
-    const { center, tangent, side, normal } = frameAt(i / 60);
+    const { center } = frameAt(i / 60);
     const post = solid(new THREE.CylinderGeometry(0.07, 0.09, 9, 16), darkWood);
     post.position.copy(center).add(new THREE.Vector3(0, -5.02, 0));
-    const ring = solid(new THREE.TorusGeometry(0.54, 0.035, 12, 40, Math.PI), brass);
-    ring.position.copy(center);
-    ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side.clone().negate(), normal.clone().negate(), tangent));
   }
   for (let i = 0; i < 80; i += 1) {
     const { center, side } = frameAt(0.02 + 0.96 * random());
@@ -109,7 +120,7 @@ export async function createFilm(shot) {
   }
 
   const marble = solid(new THREE.SphereGeometry(0.33, 64, 48), new THREE.MeshPhysicalMaterial({ color: episode.colors.marble, roughness: 0.08, clearcoat: 1 }));
-  const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.326, 0.035, 16, 64), new THREE.MeshStandardMaterial({ color: 0xf6ead0, roughness: 0.2 }));
+  const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.326, 0.035, 16, 64), new THREE.MeshStandardMaterial({ color: 0xcfc3aa, roughness: 0.3 }));
   marble.add(stripe);
   const sun = new THREE.DirectionalLight(0xffd9a0, 4);
   sun.castShadow = true;
