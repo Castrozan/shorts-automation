@@ -1,6 +1,8 @@
+import array
 import json
 import shutil
 import subprocess
+import wave
 from pathlib import Path
 
 NARRATION_START_SECONDS = 0.3
@@ -35,12 +37,47 @@ def timed_episode(script, alignment):
     }
 
 
-def prepare_project(library, script_path, speech_path, narration, project):
-    script = json.loads(Path(script_path).read_text())
-    speech = json.loads(Path(speech_path).read_text())
+def read_voice(path):
+    with wave.open(str(path)) as clip:
+        if (clip.getnchannels(), clip.getsampwidth()) != (1, 2):
+            raise ValueError("Voice clips must be mono 16-bit PCM WAV")
+        samples = array.array("h", clip.readframes(clip.getnframes()))
+        return clip.getframerate(), samples
+
+
+def write_voice(path, rate, samples):
+    with wave.open(str(path), "wb") as stem:
+        stem.setnchannels(1)
+        stem.setsampwidth(2)
+        stem.setframerate(rate)
+        stem.writeframes(samples.tobytes())
+
+
+def write_dialogue(script, source, path):
+    clips = [
+        (voice["at"], *read_voice(source / voice["clip"])) for voice in script["voices"]
+    ]
+    [rate] = {rate for _, rate, _ in clips}
+    stem = array.array("h", bytes(2 * int(script["duration"] * rate)))
+    for start, _, samples in clips:
+        first = int(start * rate)
+        if first + len(samples) > len(stem):
+            raise ValueError("A voice line runs past the end of the film")
+        stem[first : first + len(samples)] = samples
+    write_voice(path, rate, stem)
+
+
+def prepare_project(library, source, project):
+    source = Path(source)
+    script = json.loads((source / "script.json").read_text())
     shutil.copytree(library, project, copy_function=shutil.copyfile)
-    shutil.copyfile(narration, project / "narration.wav")
-    episode = timed_episode(script, speech["alignment"])
+    if "voices" in script:
+        episode = script
+        write_dialogue(script, source, project / "narration.wav")
+    else:
+        speech = json.loads((source / "speech.json").read_text())
+        episode = timed_episode(script, speech["alignment"])
+        shutil.copyfile(source / "narration.wav", project / "narration.wav")
     (project / "episode.js").write_text(
         f"export const episode = {json.dumps(episode, indent=2)};\n"
     )
@@ -86,9 +123,9 @@ def encode_for_upload(rendered, final, duration):
     )
 
 
-def make_film(library, script, speech, narration, project):
+def make_film(library, source, project):
     project = Path(project)
-    episode = prepare_project(library, script, speech, narration, project)
+    episode = prepare_project(library, source, project)
     rendered = project / "rendered.mp4"
     subprocess.run(
         ["media-film", "render", str(project), "--out", str(rendered)], check=True

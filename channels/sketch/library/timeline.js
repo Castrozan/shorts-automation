@@ -1,5 +1,5 @@
-export const duration = 8;
-export const cuts = [];
-export const hits = [];
-export const beat = 0.5;
-export const at = (beats) => beats * beat;
+import { episode } from "./episode.js";
+
+export const duration = episode.duration;
+export const cuts = episode.shots.slice(1).map((shot) => shot.start);
+export const hits = episode.quakes.map((quake) => quake.at);
