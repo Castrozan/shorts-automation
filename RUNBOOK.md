@@ -18,6 +18,9 @@ age, three candidate topics, their viewer payoff and factual boundaries. Use at 
 prior public releases at day 1, day 7 and day 28 when due; save dated performance snapshots and use available retention
 evidence to revise the next choice. Missing Studio analytics remain unknown; owner playback checks are not organic views.
 
+Find existing videos with `yt-dlp --flat-playlist -J "ytsearch20:QUERY"`, then read each candidate's channel size, release
+date, length and views with `yt-dlp -J URL`. Built-in web search omits most of these figures.
+
 ### Style and voice
 
 Choose any original faceless style supported by research. Build visual explanations, character action, demonstrations or
