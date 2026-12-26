@@ -10,7 +10,7 @@
 - Card: our own words on an aged paper record with a typed heading, a stamp and an entry number. Never someone's post, name or photo, and never styled as a real social network.
 - Background: an original endless marble course drawn by code, with a new course, light and material for every video. No game footage.
 - Palette: ink, bone paper, one deep background color per video.
-- Voice: one calm, serious narrator who never signals the joke. The line appears as it is spoken.
+- Voice: the male narrator, directed from the context of each joke as ../voice/narration.md says.
 - Sound: marble and wood, low room tone, no music under the last line.
 
 ## Content

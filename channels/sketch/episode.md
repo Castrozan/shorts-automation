@@ -15,4 +15,4 @@ Use $SHORTS_CHANNEL/example.json as the shape.
 
 Poses, faces, sets and sounds are the names in library/cast.js, library/sets.js and library/score.js. Portrait framing shows about 3.4 units of width at 8 units of distance.
 
-Record one clip per spoken line with ElevenLabs `eleven_v4`: Liam plays the lead, Laura the sister.
+Direct and record the voices as $SHORTS_CHANNEL/../voice/narration.md says: male voice for the lead, female for the sister, one part per spoken line. Its voice-N.wav files are the clips.
