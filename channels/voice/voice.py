@@ -31,7 +31,7 @@ def softened(audio, rate):
     return piece
 
 
-def pitch_range(audio, rate):
+def pitch_track(audio, rate):
     mono = signal.resample_poly(audio, MEASURE_RATE, rate)
     count = max(1, 1 + (len(mono) - WINDOW) // HOP)
     index = np.arange(WINDOW)[None, :] + HOP * np.arange(count)[:, None]
@@ -45,10 +45,34 @@ def pitch_range(audio, rate):
     strength = correlation[np.arange(count), peak] / (correlation[:, 0] + 1e-9)
     voiced = (strength > 0.4) & (loud > loud.max() - 32)
     if not voiced.any():
-        return 0.0
+        return np.zeros(0)
     pitch = 12 * np.log2(MEASURE_RATE / peak[voiced] / 100)
-    pitch = pitch[np.abs(pitch - np.median(pitch)) <= 11]
+    pitch -= np.median(pitch)
+    return pitch[np.abs(pitch) <= 11]
+
+
+def pitch_range(audio, rate):
+    pitch = pitch_track(audio, rate)
+    if not len(pitch):
+        return 0.0
     return float(np.percentile(pitch, 90) - np.percentile(pitch, 10))
+
+
+def pitch_curve(audio, rate, points=40):
+    pitch = pitch_track(audio, rate)
+    if not len(pitch):
+        return [0.0] * points
+    positions = np.linspace(0, len(pitch) - 1, points)
+    curve = np.interp(positions, np.arange(len(pitch)), pitch)
+    return [round(float(value), 2) for value in curve]
+
+
+def longest_gap(audio, rate):
+    level, size = levels(audio, rate)
+    audible = np.flatnonzero(level > AUDIBLE_DECIBELS + 20)
+    if len(audible) < 2:
+        return 0.0
+    return float((np.diff(audible).max() - 1) * size / rate)
 
 
 def write_clip(path, audio, rate):
