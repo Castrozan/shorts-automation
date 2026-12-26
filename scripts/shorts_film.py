@@ -110,8 +110,6 @@ def encode_for_upload(rendered, final, duration):
             f"{video_kilobits}k",
             "-pix_fmt",
             "yuv420p",
-            "-r",
-            "30",
             "-c:a",
             "aac",
             "-b:a",
