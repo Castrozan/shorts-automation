@@ -117,7 +117,7 @@ def transcribe(path, folder):
         ["whisper-cli", "-m", model, "-np", "-ml", "1", "-sow", "-oj"]
         + ["-of", str(folder / "heard"), str(small)],
         check=True,
-        capture_output=True,
+        stdout=subprocess.DEVNULL,
     )
     segments = json.loads((folder / "heard.json").read_text())["transcription"]
     return [
@@ -212,6 +212,7 @@ def narrate(plan_path, batches=3):
                     "seconds": round(take["seconds"], 3),
                     "pitch_range_semitones": round(take["pitch_range"], 1),
                     "correct_takes": len(takes),
+                    "recorded_takes": batches * 4,
                 }
             )
             last = number == len(plan["parts"]) - 1
@@ -227,4 +228,4 @@ def narrate(plan_path, batches=3):
 
 
 if __name__ == "__main__":
-    narrate(Path(sys.argv[1]).resolve())
+    narrate(Path(sys.argv[1]).resolve(), *map(int, sys.argv[2:3]))

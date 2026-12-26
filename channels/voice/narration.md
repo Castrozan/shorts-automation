@@ -17,7 +17,7 @@ Reading a notice or a list aloud, or deadpan: `serious` or `normal`, `flat`. Dre
 ### Write what the mouth would say
 
 The voice has no mocking or sarcastic tone, so the words must carry it: `oh, sure`, `apparently`, a repeated word, a
-trailing `...`. Write hesitations and restarts when the speaker is thinking, none when they are reading. Write numbers
+trailing `...`, read with `happy` or `normal`, `lively`, `slow`. Write hesitations and restarts when the speaker is thinking, none when they are reading. Write numbers
 as words. A punchline gets its own pause before it, never an exclamation.
 
 Pauses inside a beat are `<p:200>`, `<p:500>` or `<p:900>`, and only hint at a length. Between beats use `pause_after`
@@ -33,12 +33,16 @@ speaker. `tone` is `normal`, `thinking`, `happy`, `excited`, `serious` or `shout
 
 ### Record it
 
-Run `narrate.py` beside this file on `narration.json` with the Python of the speech engine's environment. It keeps only takes that
+Run `<speech engine python> narrate.py <run>/narration.json [batches]`, with `narrate.py` beside this file. The engine
+is at `~/.local/share/caramel-2` unless `SHORTS_CARAMEL_HOME` says otherwise; `ffmpeg`, `whisper-cli` and its model
+(`SHORTS_TRANSCRIBE_MODEL`) must be present. It keeps only takes that
 start clean and say the exact words, then picks by energy and pace. It writes `narration.wav`, one `voice-N.wav` per
 beat, `speech.json` for film timing and `narration.report.json`. It uses the GPU: run one such job on a machine at once.
 
 ### Check before handing over
 
-In the report, `flat` beats should have a clearly smaller pitch range than `lively` ones; if not, change the tone or the
-wording and record again. A beat with one or two correct takes had little to choose from: reword it. The checks prove
-the words and the joins, never that it sounds human; only a listener approves that.
+In the report, aim for `flat` beats under 5 semitones and `lively` beats over 7; otherwise change the tone or wording
+and record again. A beat with fewer than three correct takes had little to choose from: reword it, or when the screen
+fixes the words, change only punctuation and pauses or record more batches.
+
+The checks prove the words and the joins, never that it sounds human; only a listener approves that.
