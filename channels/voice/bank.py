@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import subprocess
 import sys
@@ -6,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 import soundfile as sf
-from narrate import transcribe
+from speech import transcribe
 from voice import longest_gap, pitch_curve
 
 SENTENCE_END = re.compile(r"[.?!][\"']?$")
@@ -35,6 +36,24 @@ def entry(audio, rate, words):
         "longest_gap": round(longest_gap(clip, rate), 2),
         "pitch_curve": curve,
     }
+
+
+def reference(number):
+    path = Path(os.environ["SHORTS_REFERENCE_BANK"]) / "bank.json"
+    return next(item for item in json.loads(path.read_text()) if item["id"] == number)
+
+
+def distance(take, model):
+    said = entry(take["audio"], take["rate"], take["heard"])
+    pairs = zip(said["pitch_curve"], model["pitch_curve"], strict=True)
+    curve = sum(abs(mine - theirs) for mine, theirs in pairs) / len(model["pitch_curve"])
+    pace = abs(said["words_per_second"] - model["words_per_second"])
+    gap = abs(said["longest_gap"] - model["longest_gap"])
+    return curve / 3 + pace / 1.5 + gap / 0.5
+
+
+def closest(takes, model):
+    return min(takes, key=lambda take: distance(take, model))
 
 
 def build(bank):

@@ -5,7 +5,8 @@ from shorts_film import line_starts
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "channels" / "voice"))
 
-from narrate import alignment, plain_words, ranked, word_times  # noqa: E402
+from narrate import ranked  # noqa: E402
+from speech import alignment, plain_words, word_times  # noqa: E402
 
 
 def test_digits_and_pauses_do_not_change_the_words():

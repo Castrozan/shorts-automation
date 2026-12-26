@@ -1,39 +1,15 @@
 import json
 import os
-import re
-import subprocess
 import sys
 import tempfile
-from difflib import SequenceMatcher
 from pathlib import Path
+
+from speech import alignment, plain_words, transcribe, word_times
 
 TONES = ("normal", "thinking", "happy", "excited", "serious", "shout")
 ENERGIES = {"flat": 0.0, "natural": 0.5, "lively": 1.0}
 PACES = {"quick": 0.0, "natural": 0.5, "slow": 1.0}
 VOICES = ("caramel-2-male", "caramel-2-female")
-PAUSE_TAG = re.compile(r"<p:\d+>")
-ONES = (
-    "zero one two three four five six seven eight nine ten eleven twelve thirteen "
-    "fourteen fifteen sixteen seventeen eighteen nineteen"
-).split()
-TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
-
-
-def spoken_number(match):
-    number = int(match.group())
-    if number < 20:
-        return ONES[number]
-    if number < 100:
-        tens, ones = divmod(number, 10)
-        return TENS[tens - 2] + (f" {ONES[ones]}" if ones else "")
-    return match.group()
-
-
-def plain_words(text):
-    text = re.sub(r"\d+", spoken_number, PAUSE_TAG.sub(" ", text).lower())
-    return re.sub(r"[^a-z0-9 ]", "", text.replace("-", " ")).split()
-
-
 def validated(plan):
     if not plan.get("context", "").strip():
         raise ValueError("Say what the video is and how the speaker feels in context")
@@ -69,66 +45,12 @@ def ranked(takes, energy, pace):
     return [takes[i] for i in sorted(range(len(takes)), key=distances.__getitem__)]
 
 
-def word_times(text, heard, seconds):
-    written = PAUSE_TAG.sub(" ", text).split()
-    wanted = [" ".join(plain_words(word)) for word in written]
-    spoken = [" ".join(plain_words(word["word"])) for word in heard]
-    known = {}
-    for block in SequenceMatcher(None, wanted, spoken, False).get_matching_blocks():
-        for offset in range(block.size):
-            known[block.a + offset] = heard[block.b + offset]
-    times, previous = [], 0.0
-    for index, word in enumerate(written):
-        if index in known:
-            start, end = known[index]["start"], known[index]["end"]
-        else:
-            later = [known[i]["start"] for i in known if i > index]
-            limit = min(later, default=seconds)
-            start = previous
-            end = previous + max(0.0, limit - previous) / 2
-        start = max(previous, start)
-        previous = max(start, end)
-        times.append((word, start, previous))
-    return times
+def chosen(takes, part):
+    if "like" not in part:
+        return ranked(takes, part["energy"], part["pace"])[0]
+    from bank import closest, reference
 
-
-def alignment(words):
-    characters, starts, ends = [], [], []
-    for number, (word, start, end) in enumerate(words):
-        for character in word if number == 0 else f" {word}":
-            characters.append(character)
-            starts.append(round(start, 3))
-            ends.append(round(end, 3))
-    return {"characters": characters, "starts_seconds": starts, "ends_seconds": ends}
-
-
-def transcribe(path, folder):
-    model = os.environ.get(
-        "SHORTS_TRANSCRIBE_MODEL",
-        str(Path.home() / ".cache/whisper-cpp/models/ggml-base.en.bin"),
-    )
-    small = folder / "heard.wav"
-    subprocess.run(
-        ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(path)]
-        + ["-ar", "16000", "-ac", "1", str(small)],
-        check=True,
-    )
-    subprocess.run(
-        ["whisper-cli", "-m", model, "-np", "-ml", "1", "-sow", "-oj"]
-        + ["-of", str(folder / "heard"), str(small)],
-        check=True,
-        stdout=subprocess.DEVNULL,
-    )
-    segments = json.loads((folder / "heard.json").read_text())["transcription"]
-    return [
-        {
-            "word": segment["text"].strip(),
-            "start": segment["offsets"]["from"] / 1000,
-            "end": segment["offsets"]["to"] / 1000,
-        }
-        for segment in segments
-        if plain_words(segment["text"])
-    ]
+    return closest(takes, reference(part["like"]))
 
 
 def record(engine, part, folder, batches):
@@ -197,7 +119,7 @@ def narrate(plan_path, batches=3):
     with tempfile.TemporaryDirectory() as temporary:
         for number, part in enumerate(plan["parts"]):
             takes = record(engine, part, Path(temporary), batches)
-            take = ranked(takes, part["energy"], part["pace"])[0]
+            take = chosen(takes, part)
             audio, rate = take["audio"], take["rate"]
             name = f"voice-{number + 1}.wav"
             write_clip(run / name, audio, rate)

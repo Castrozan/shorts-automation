@@ -14,6 +14,14 @@ and gluing them sounds assembled, and long passages cause wrong words.
 Excited or outraged: `excited` or `happy`, `lively`, `quick`. Telling a friend: `thinking` or `normal`, `natural`.
 Reading a notice or a list aloud, or deadpan: `serious` or `normal`, `flat`. Dread or a reveal: `serious`, `slow`.
 
+### Copy a human reading
+
+Numbers that differ between videos are fine; an unexplained difference from how a person would say it is not. For each
+beat, find a sentence in the reference bank's `bank.json` said for the same purpose and mood, and set `like` to its
+`id`, with `SHORTS_REFERENCE_BANK` naming the bank folder. The kept take is then the one closest to that reading's pitch
+movement, pace and pauses. Use `normal` or `thinking` tones: forced moods were rejected as unnatural. Keep
+`pause_after` short, since long silences sounded wrong.
+
 ### Write what the mouth would say
 
 The voice has no mocking or sarcastic tone, so the words must carry it: `oh, sure`, `apparently`, a repeated word, a
