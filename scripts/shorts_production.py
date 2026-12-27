@@ -94,6 +94,9 @@ def build_parser():
     commands.add_parser("recover-next")
     commands.add_parser("drain-recovery")
     commands.add_parser("build").add_argument("--manifest", type=Path, required=True)
+    finish = commands.add_parser("finish")
+    finish.add_argument("--manifest", type=Path, required=True)
+    finish.add_argument("--soundtrack", type=Path, required=True)
     for action in ("reserve", "verify", "dispatch", "complete"):
         commands.add_parser(action).add_argument(
             "--episode-file", type=Path, required=True
@@ -111,6 +114,10 @@ def execute_action(arguments, root):
     if arguments.action == "build":
         return shorts_composition.build_composition(
             run_directory(root), root, arguments.manifest
+        )
+    if arguments.action == "finish":
+        return shorts_composition.finish_composition(
+            run_directory(root), root, arguments.manifest, arguments.soundtrack
         )
     if arguments.action in shorts_recovery.ACTIONS:
         return shorts_recovery.command(

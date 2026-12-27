@@ -51,15 +51,19 @@ registered native compositions; inspect installed help and contract. Compile and
 hook says to send heavy work to another machine.
 
 Chise's prepared SDK and native example are under `~/clawde/shorts/native-kit`. Read the example's Cargo manifest,
-source and registration before creating a composition in this run. Copy the example's absolute `fframes` dependency
-line verbatim and never link the SDK into the run; the build refuses any other path or feature set because each would
-recompile the SDK. From the run directory, compile only with
+source and registration before creating a composition in this run. Copy the example's absolute `fframes` and
+`fframes_skia_renderer` dependency lines verbatim and never link the SDK into the run; the build refuses any other path
+or feature set because each would recompile the SDK. From the run directory, compile only with
 `shorts-production build --manifest composition/Cargo.toml`. It reuses the one shared compiled SDK, saves
 `evidence/build.stdout` and `evidence/build.stderr`, writes `bin/<package>` and prints its hash. Never set
 `CARGO_TARGET_DIR`, keep or copy a build cache, or call `rustc` directly; every Cargo target directory left in a run is
-deleted when the run ends. Use the SDK's built-in CPU renderer with an MPEG4 intermediate and set `qmin: 1` and
-`qmax: 3` in its video `EncoderOptions`, because the defaults leave visible blocks around moving edges. Encode the final
-H264/yuv420p video with installed FFmpeg at `-crf 17`.
+deleted when the run ends. Render on the GPU with the Skia Vulkan backend exactly as the example's `main` sets it up; it
+draws the same picture as the CPU renderer in a fraction of the time. Keep the MPEG4 intermediate and set `qmin: 1` and
+`qmax: 3` in its video `EncoderOptions`, because the defaults leave visible blocks around moving edges.
+
+Finish every version with `shorts-production finish --manifest composition/Cargo.toml --soundtrack
+composition/media/soundtrack.wav`. It builds, renders `master.mp4`, encodes `final.mp4`, saves `evidence/probe.json` and
+`evidence/inspection.txt`, and prints the loudness, black and freeze findings. Never write a finish script of your own.
 
 Discover the live voice contract using `media-speech providers`, `voices --provider elevenlabs` and
 `usage --provider elevenlabs`; usage can take about a minute to show a new generation. Direct an expressive American

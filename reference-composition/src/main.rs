@@ -1,3 +1,4 @@
+use fframes_skia_renderer::{SkiaFFramesRenderer, SkiaPipelineConfig, vulkan::SkiaVulkanCtx};
 use fframes::{AudioMap, AudioTimestamp::{Eof, Second}, AudioTrack, Duration, EncoderOptions, FFramesContext, Frame, MediaDirectory, RenderOptions, Svgr, Video, cli};
 use std::{fs, path::Path, process::ExitCode};
 mod artwork;
@@ -42,5 +43,7 @@ fn main() -> Result<ExitCode, Box<dyn std::error::Error>> {
     let media = directory.process_media_source()?;
     let video = MetronomeFilm { frames, cuts, captions, phases };
     let options = RenderOptions { media: Some(&media), load_system_fonts: true, video_encoder_options: EncoderOptions { preferred_encoder: Some("mpeg4"), codec_params: None, qmin: 1, qmax: 3, ..Default::default() }, audio_encoder_options: EncoderOptions { sample_rate: 48000, ..Default::default() }, ..Default::default() };
-    Ok(cli::new(&video, options).default_output("master.mp4").run())
+    let graphics = SkiaVulkanCtx::new(MetronomeFilm::WIDTH, MetronomeFilm::HEIGHT)?;
+    let renderer = SkiaFFramesRenderer::new_vulkan(&graphics, SkiaPipelineConfig::default())?;
+    Ok(cli::new(&video, options).backend(renderer).default_output("master.mp4").run())
 }
