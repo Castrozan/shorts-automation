@@ -96,6 +96,11 @@ class BrowserPages:
         identifier = create_page([*self.command[:3], session], self.scope)
         if not isinstance(identifier, str) or not identifier:
             raise ValueError("Browser page creation returned no target ID")
+        state["pages"] = {
+            owner: target
+            for owner, target in state["pages"].items()
+            if target != identifier
+        }
         state["pages"][role] = identifier
         state["sessions"][identifier] = session
         state["pending"] = None
