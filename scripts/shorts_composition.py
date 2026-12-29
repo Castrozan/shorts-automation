@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -74,11 +75,13 @@ def build_composition(directory, root, manifest_path):
 
 def render_picture(directory, binary, composition):
     picture = directory / "master.mp4"
-    subprocess.run(
-        [str(directory / binary), "render", "-o", str(picture)],
-        cwd=composition,
-        check=True,
-    )
+    with tempfile.TemporaryDirectory(prefix="shorts-render-") as working_folder:
+        subprocess.run(
+            [str(directory / binary), "render", "-o", str(picture)],
+            cwd=composition,
+            env={**os.environ, "TMPDIR": working_folder},
+            check=True,
+        )
     return picture
 
 
