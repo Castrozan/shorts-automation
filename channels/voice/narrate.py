@@ -1,7 +1,10 @@
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from speech import alignment, plain_words, transcribe, word_times
@@ -11,6 +14,9 @@ ENERGIES = {"flat": 0.0, "natural": 0.5, "lively": 1.0}
 PACES = {"quick": 0.0, "natural": 0.5, "slow": 1.0}
 CACHE_BYTES = 256 * 1024 * 1024
 PIECE_LENGTH = 16
+VOICE_MODEL_MEBIBYTES = 3150
+GRAPHICS_WAIT_SECONDS = 1800
+GRAPHICS_CHECK_SECONDS = 5
 VOICES = ("caramel-2-male", "caramel-2-female")
 def validated(plan):
     if not plan.get("context", "").strip():
@@ -116,6 +122,30 @@ def record(engine, part, folder, batches):
     return takes
 
 
+def free_graphics_mebibytes():
+    answer = subprocess.run(
+        ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+    return int(answer.stdout.splitlines()[0])
+
+
+def wait_for_graphics_memory():
+    if not shutil.which("nvidia-smi"):
+        return
+    deadline = time.monotonic() + GRAPHICS_WAIT_SECONDS
+    while (free := free_graphics_mebibytes()) < VOICE_MODEL_MEBIBYTES:
+        if time.monotonic() > deadline:
+            raise RuntimeError(
+                f"The graphics card still has only {free} MiB free after "
+                f"{GRAPHICS_WAIT_SECONDS} seconds; the voice needs {VOICE_MODEL_MEBIBYTES}"
+            )
+        time.sleep(GRAPHICS_CHECK_SECONDS)
+
+
 def narrate(plan_path, batches=3):
     import numpy as np
     from voice import write_clip
@@ -131,6 +161,7 @@ def narrate(plan_path, batches=3):
 
     import mlx.core as mx
 
+    wait_for_graphics_memory()
     mx.set_cache_limit(CACHE_BYTES)
     engine = caramel.CaramelEngine()
     run = plan_path.parent
