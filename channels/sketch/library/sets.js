@@ -9,7 +9,7 @@ export const rooms = {
   },
   dining: {
     floor: ["laminate_floor_02", 2.5], wall: ["painted_plaster_wall", 0x86a9a0],
-    items: [["dining_table", [0, 0, -0.05], 0, 0.8], ["dining_chair_02", [-0.75, 0, -0.45], 20], ["dining_chair_02", [0.75, 0, -0.45], -20], ["fancy_picture_frame_01", [0, 1.6, -0.72], 0, 1.4], ["potted_plant_01", [-1.35, 0, -0.45]]],
+    items: [["dining_table", [0, 0, -0.18], 0, 0.72], ["dining_chair_02", [-0.75, 0, -0.45], 20], ["dining_chair_02", [0.75, 0, -0.45], -20], ["fancy_picture_frame_01", [0, 1.6, -0.72], 0, 1.4], ["potted_plant_01", [-1.35, 0, -0.45]]],
   },
   living: {
     floor: ["plank_flooring", 2.5], wall: ["painted_plaster_wall", 0xd98f6c],
@@ -17,7 +17,7 @@ export const rooms = {
   },
   office: {
     floor: ["grey_plaster", 2], wall: ["painted_plaster_wall", 0x9db8cf],
-    items: [["metal_office_desk", [0, 0, -0.1], 0, 0.8], ["classic_laptop", [0.05, 0.62, -0.05], 0, 0.9], ["steel_frame_shelves_01", [-1.35, 0, -0.5], 0, 0.8], ["wall_clock", [0.5, 1.8, -0.74], 0, 1.3], ["potted_plant_04", [1.25, 0, -0.4], 0, 1.8]],
+    items: [["metal_office_desk", [0, 0, -0.28], 0, 0.85], ["classic_laptop", [0.05, 0.67, -0.3], 0, 0.8], ["drawer_cabinet", [-1.5, 0, -0.5]], ["wall_clock", [0.5, 1.8, -0.74], 0, 1.3], ["potted_plant_04", [1.25, 0, -0.4], 0, 1.8]],
   },
   bedroom: {
     floor: ["diagonal_parquet", 3], wall: ["beige_wall_001", 0x8fa3d6],
@@ -32,7 +32,7 @@ export const rooms = {
 const lights = {
   day: { key: [0xffe2bd, 2.1], sky: [0xdfe9ff, 0x8a6a4a, 0.7], room: 0.55 },
   evening: { key: [0xffb46e, 1.8], sky: [0xb8a5c9, 0x6a4a3a, 0.55], room: 0.35 },
-  night: { key: [0x8fb0ff, 0.85], sky: [0x5470b0, 0x20243a, 0.42], room: 0.1 },
+  night: { key: [0xa9c0ff, 1.05], sky: [0x6b83bd, 0x2a2d44, 0.5], room: 0.1 },
 };
 
 function cupboards(THREE, builder, scene, color, wood) {
