@@ -17,6 +17,9 @@ PIECE_LENGTH = 16
 VOICE_MODEL_MEBIBYTES = 3150
 GRAPHICS_WAIT_SECONDS = 1800
 GRAPHICS_CHECK_SECONDS = 5
+RECORDING_TRIES = 3
+RECORDING_LIMIT_SECONDS = 600
+PLAN_REJECTED = 2
 VOICES = ("caramel-2-male", "caramel-2-female")
 def validated(plan):
     if not plan.get("context", "").strip():
@@ -161,7 +164,6 @@ def narrate(plan_path, batches=3):
 
     import mlx.core as mx
 
-    wait_for_graphics_memory()
     mx.set_cache_limit(CACHE_BYTES)
     engine = caramel.CaramelEngine()
     run = plan_path.parent
@@ -199,5 +201,36 @@ def narrate(plan_path, batches=3):
     print(json.dumps(report, indent=1))
 
 
+def record_once(arguments):
+    try:
+        narrate(Path(arguments[0]).resolve(), *map(int, arguments[1:2]))
+    except (KeyError, ValueError) as error:
+        print(f"{type(error).__name__}: {error}", file=sys.stderr)
+        raise SystemExit(PLAN_REJECTED) from error
+
+
+def record_with_retries(arguments):
+    for attempt in range(1, RECORDING_TRIES + 1):
+        wait_for_graphics_memory()
+        try:
+            code = subprocess.run(
+                [sys.executable, __file__, "--once", *arguments],
+                timeout=RECORDING_LIMIT_SECONDS,
+            ).returncode
+        except subprocess.TimeoutExpired:
+            code = f"no result after {RECORDING_LIMIT_SECONDS} seconds"
+        if code in (0, PLAN_REJECTED):
+            raise SystemExit(code)
+        print(
+            f"Recording try {attempt} of {RECORDING_TRIES} failed: {code}",
+            file=sys.stderr,
+            flush=True,
+        )
+    raise SystemExit("The voice could not be recorded")
+
+
 if __name__ == "__main__":
-    narrate(Path(sys.argv[1]).resolve(), *map(int, sys.argv[2:3]))
+    if sys.argv[1] == "--once":
+        record_once(sys.argv[2:])
+    else:
+        record_with_retries(sys.argv[1:])
