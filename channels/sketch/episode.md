@@ -43,3 +43,5 @@ Characters are 1.3 metres tall. Keep them at z 0.6 to 1.2, in front of the furni
 The title covers the top fifth and captions sit under the middle: keep faces between them. Sets are kitchen, dining, living, office, bedroom and yard; lights are day, evening and night.
 
 Direct and record the voices as $SHORTS_CHANNEL/../voice/narration.md says: male voice for the lead, female for the sister, one part per spoken line. Its voice-N.wav files are the clips.
+
+In episode.json the narration file is film/narration.wav with start_seconds 0, since the film places each voice line itself.
