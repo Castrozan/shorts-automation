@@ -1,424 +1,86 @@
 {
-  "title": [
-    "GETTING A SNACK",
-    "QUIETLY"
-  ],
-  "duration": 17.8,
+  "title": ["TAKING JUST", "ONE SLICE"],
+  "duration": 19.81,
   "voices": [
-    {
-      "clip": "nobody.wav",
-      "at": 0.3
-    },
-    {
-      "clip": "easy.wav",
-      "at": 4.0
-    },
-    {
-      "clip": "oneonly.wav",
-      "at": 9.6
-    },
-    {
-      "clip": "amateur.wav",
-      "at": 15.5
-    }
+    {"clip": "voice-1.wav", "at": 0.7, "who": "lead"},
+    {"clip": "voice-2.wav", "at": 3.79, "who": "lead"},
+    {"clip": "voice-3.wav", "at": 7.15, "who": "lead"},
+    {"clip": "voice-4.wav", "at": 10.33, "who": "sister"},
+    {"clip": "voice-5.wav", "at": 12.69, "who": "lead"},
+    {"clip": "voice-6.wav", "at": 13.92, "who": "sister"},
+    {"clip": "voice-7.wav", "at": 16.75, "who": "lead"}
   ],
   "captions": [
-    {
-      "text": "NOBODY WILL HEAR",
-      "at": 0.4,
-      "until": 3.1
-    },
-    {
-      "text": "TOO EASY",
-      "at": 4.1,
-      "until": 5.7
-    },
-    {
-      "text": "JUST... ONE",
-      "at": 9.7,
-      "until": 11.7
-    },
-    {
-      "text": "AMATEUR.",
-      "at": 15.6,
-      "until": 17.8
-    }
-  ],
-  "quakes": [
-    {
-      "at": 7.0,
-      "force": 0.13,
-      "decay": 0.8
-    },
-    {
-      "at": 12.0,
-      "force": 0.3,
-      "decay": 2.2
-    }
-  ],
-  "sounds": [
-    {
-      "kind": "step",
-      "at": 0.5
-    },
-    {
-      "kind": "step",
-      "at": 1.0
-    },
-    {
-      "kind": "step",
-      "at": 1.5
-    },
-    {
-      "kind": "step",
-      "at": 2.0
-    },
-    {
-      "kind": "step",
-      "at": 2.5
-    },
-    {
-      "kind": "latch",
-      "at": 3.6
-    },
-    {
-      "kind": "rustle",
-      "at": 7.0
-    },
-    {
-      "kind": "alarm",
-      "at": 8.0
-    },
-    {
-      "kind": "crunch",
-      "at": 12.0
-    },
-    {
-      "kind": "plates",
-      "at": 12.0
-    },
-    {
-      "kind": "click",
-      "at": 14.7
-    },
-    {
-      "kind": "cutlery",
-      "at": 15.1
-    }
+    {"text": "JUST ONE", "at": 0.7, "until": 1.54},
+    {"text": "TINY SLICE.", "at": 1.54, "until": 2.94},
+    {"text": "NOBODY WILL", "at": 3.79, "until": 4.58},
+    {"text": "EVEN NOTICE.", "at": 4.58, "until": 5.7},
+    {"text": "OKAY.", "at": 7.15, "until": 7.41},
+    {"text": "IT WAS A VERY", "at": 7.41, "until": 8.07},
+    {"text": "SMALL CAKE.", "at": 8.07, "until": 8.88},
+    {"text": "WHERE IS", "at": 10.33, "until": 11.28},
+    {"text": "THE CAKE?", "at": 11.28, "until": 12.59},
+    {"text": "WHAT CAKE?", "at": 12.69, "until": 13.57},
+    {"text": "THE ONE FOR", "at": 13.92, "until": 14.84},
+    {"text": "YOUR BIRTHDAY.", "at": 14.84, "until": 16.25},
+    {"text": "OH.", "at": 16.75, "until": 17.3},
+    {"text": "SURPRISE?", "at": 17.3, "until": 19.21}
   ],
   "shots": [
-    {
-      "start": 0,
-      "set": "kitchen",
-      "cast": [
-        {
-          "name": "lead",
-          "pose": [
-            "sneakA",
-            "sneakB"
-          ],
-          "face": "sly",
-          "from": [
-            -1.0,
-            1.4
-          ],
-          "to": [
-            0.35,
-            1.2
-          ]
-        }
-      ],
-      "camera": {
-        "from": [
-          0.4,
-          2.3,
-          8.4
-        ],
-        "to": [
-          0.8,
-          2.3,
-          7.8
-        ],
-        "look": [
-          0.75,
-          2.25,
-          0
-        ]
-      }
-    },
-    {
-      "start": 3.3,
-      "set": "kitchen",
-      "opens": 0.3,
-      "cast": [
-        {
-          "name": "lead",
-          "pose": [
-            "reach"
-          ],
-          "face": "sly",
-          "from": [
-            0.3,
-            1.1
-          ]
-        }
-      ],
-      "camera": {
-        "from": [
-          0.6,
-          2.4,
-          6.6
-        ],
-        "to": [
-          0.6,
-          2.4,
-          6.0
-        ],
-        "look": [
-          0.75,
-          2.2,
-          0
-        ]
-      }
-    },
-    {
-      "start": 5.9,
-      "set": "kitchen",
-      "open": 1,
-      "cast": [
-        {
-          "name": "lead",
-          "pose": [
-            "holdBag"
-          ],
-          "face": "sly",
-          "from": [
-            0.6,
-            1.2
-          ]
-        }
-      ],
-      "camera": {
-        "from": [
-          0.6,
-          2.1,
-          5.2
-        ],
-        "to": [
-          0.6,
-          2.1,
-          4.8
-        ],
-        "look": [
-          0.6,
-          1.95,
-          0
-        ]
-      }
-    },
-    {
-      "start": 7.0,
-      "set": "kitchen",
-      "open": 1,
-      "cast": [
-        {
-          "name": "lead",
-          "pose": [
-            "holdBag"
-          ],
-          "face": "horror",
-          "from": [
-            0.6,
-            1.2
-          ],
-          "tremble": true
-        }
-      ],
-      "camera": {
-        "from": [
-          0.6,
-          2.2,
-          4.4
-        ],
-        "look": [
-          0.6,
-          2.1,
-          0
-        ]
-      }
-    },
-    {
-      "start": 7.9,
-      "set": "street",
-      "camera": {
-        "from": [
-          0.3,
-          2.9,
-          9.5
-        ],
-        "to": [
-          0.3,
-          2.9,
-          8.7
-        ],
-        "look": [
-          0.1,
-          2.3,
-          -2
-        ]
-      }
-    },
-    {
-      "start": 9.4,
-      "set": "kitchen",
-      "open": 1,
-      "cast": [
-        {
-          "name": "lead",
-          "pose": [
-            "holdBag"
-          ],
-          "face": "nervous",
-          "from": [
-            0.6,
-            1.2
-          ],
-          "tremble": true
-        }
-      ],
-      "camera": {
-        "from": [
-          0.6,
-          2.3,
-          4.9
-        ],
-        "to": [
-          0.6,
-          2.35,
-          4.2
-        ],
-        "look": [
-          0.6,
-          2.15,
-          0
-        ]
-      }
-    },
-    {
-      "start": 11.8,
-      "set": "kitchen",
-      "open": 1,
-      "platesFall": true,
-      "cast": [
-        {
-          "name": "lead",
-          "pose": [
-            "crunch"
-          ],
-          "face": "horror",
-          "from": [
-            0.6,
-            1.2
-          ]
-        }
-      ],
-      "camera": {
-        "from": [
-          0.1,
-          2.5,
-          6.6
-        ],
-        "look": [
-          0.1,
-          2.4,
-          0
-        ]
-      }
-    },
-    {
-      "start": 13.7,
-      "set": "kitchen",
-      "open": 1,
-      "platesFallen": true,
-      "cast": [
-        {
-          "name": "lead",
-          "pose": [
-            "crunch"
-          ],
-          "face": "horror",
-          "from": [
-            0.6,
-            1.2
-          ]
-        }
-      ],
-      "camera": {
-        "from": [
-          0.6,
-          2.3,
-          4.4
-        ],
-        "to": [
-          0.6,
-          2.3,
-          4.2
-        ],
-        "look": [
-          0.6,
-          2.15,
-          0
-        ]
-      }
-    },
-    {
-      "start": 14.7,
-      "set": "kitchen",
-      "open": 1,
-      "lamp": true,
-      "platesFallen": true,
-      "cast": [
-        {
-          "name": "sister",
-          "pose": [
-            "dine"
-          ],
-          "face": "bored",
-          "from": [
-            -3.15,
-            0.8
-          ],
-          "height": 3.1
-        },
-        {
-          "name": "lead",
-          "pose": [
-            "holdBag"
-          ],
-          "face": "shock",
-          "from": [
-            -1.15,
-            0.5
-          ]
-        }
-      ],
-      "camera": {
-        "from": [
-          -2.25,
-          2.6,
-          9.4
-        ],
-        "to": [
-          -2.35,
-          2.5,
-          8.6
-        ],
-        "look": [
-          -2.3,
-          1.95,
-          0
-        ]
-      }
-    }
+    {"start": 0, "set": "kitchen", "light": "night", "camera": {"from": [-0.05, 1.15, 4.3], "to": [0.1, 1.12, 3.4], "look": [0, 0.92, 0], "lookTo": [0.15, 0.95, 0.4]}},
+    {"start": 3.14, "set": "kitchen", "light": "night", "camera": {"from": [0.2, 1.1, 2.5], "to": [0.2, 1.1, 2.2], "look": [0.2, 1.02, 0.7]}},
+    {"start": 6.25, "set": "kitchen", "light": "night", "camera": {"from": [0.2, 1.12, 2.2], "to": [0.15, 1.15, 3.4], "look": [0.2, 1.0, 0.7], "lookTo": [0.15, 0.92, 0.5]}},
+    {"start": 9.18, "set": "kitchen", "light": "day", "camera": {"from": [0, 1.15, 4.5], "to": [0, 1.15, 4.2], "look": [0, 0.92, 0]}},
+    {"start": 12.59, "set": "kitchen", "light": "day", "camera": {"from": [0.33, 1.12, 2.5], "to": [0.33, 1.12, 2.35], "look": [0.33, 1.02, 0.7]}},
+    {"start": 13.67, "set": "kitchen", "light": "day", "camera": {"from": [-0.33, 1.1, 3.3], "to": [-0.33, 1.08, 3.0], "look": [-0.33, 0.93, 0.7]}},
+    {"start": 16.4, "set": "kitchen", "light": "day", "camera": {"from": [0.33, 1.12, 2.2], "to": [0, 1.15, 4.4], "look": [0.33, 1.04, 0.7], "lookTo": [0, 0.92, 0]}}
+  ],
+  "cast": {
+    "lead": [
+      {"at": 0, "spot": [-0.38, 0.75], "turn": 0, "pose": "hold", "face": "smug"},
+      {"at": 1.5, "spot": [0.2, 0.75], "turn": 0, "pose": "hold", "face": "smug"},
+      {"at": 1.6, "pose": "hold", "face": "happy", "look": [0, -14]},
+      {"at": 3.14, "pose": "eat", "face": "happy", "look": [0, 0]},
+      {"at": 3.69, "pose": "eat", "face": "smug"},
+      {"at": 3.99, "pose": "hips", "face": "smug", "nod": 0.6},
+      {"at": 6.25, "cut": true, "pose": "hold", "face": "shock", "look": [0, -18]},
+      {"at": 7.05, "pose": "hold", "face": "nervous", "look": [-15, 0]},
+      {"at": 7.75, "pose": "shrug", "face": "nervous", "look": [0, 0]},
+      {"at": 9.18, "cut": true, "spot": [0.33, 0.75], "turn": -12, "pose": "crossed", "face": "smug"},
+      {"at": 12.34, "pose": "crossed", "face": "nervous", "shake": 0.5},
+      {"at": 12.69, "pose": "shrug", "face": "nervous", "look": [-20, 0], "shake": 0.3},
+      {"at": 13.67, "pose": "stand", "face": "neutral"},
+      {"at": 16.4, "cut": true, "turn": 0, "pose": "stand", "face": "shock", "look": [0, 0]},
+      {"at": 17.74, "pose": "cheer", "face": "nervous"}
+    ],
+    "sister": [
+      {"at": 0, "away": true, "spot": [-0.33, 0.75], "pose": "stand", "face": "bored"},
+      {"at": 9.18, "cut": true, "away": false, "turn": 25, "pose": "hips", "face": "angry"},
+      {"at": 12.89, "pose": "hips", "face": "bored"},
+      {"at": 13.67, "cut": true, "turn": 8, "pose": "hold", "face": "bored"},
+      {"at": 16.1, "face": "bored", "look": [18, 0]},
+      {"at": 16.4, "cut": true, "turn": 25, "pose": "hold", "face": "bored", "look": [0, 0]},
+      {"at": 18.3, "face": "bored", "no": 0.8}
+    ]
+  },
+  "props": [
+    {"name": "strawberry_chocolate_cake", "size": 1.35, "beats": [{"at": 0, "hidden": true}, {"at": 0, "held": "lead"}, {"at": 3.14, "hidden": true}]},
+    {"name": "strawberry_chocolate_cake", "size": 0.55, "beats": [{"at": 0, "hidden": true}, {"at": 3.14, "held": "lead", "hand": true, "offset": [0.03, 0, 0.03]}, {"at": 3.89, "hidden": true}]},
+    {"name": "wooden_bowl_01", "size": 0.8, "beats": [{"at": 0, "hidden": true}, {"at": 6.25, "held": "lead"}, {"at": 7.7, "hidden": true}]},
+    {"name": "sign", "text": "HAPPY\nBIRTHDAY", "color": "#ffd6e4", "ink": "#c22a55", "size": 0.85, "beats": [{"at": 0, "hidden": true}, {"at": 13.67, "held": "sister", "offset": [0, -0.03, 0.03]}]}
+  ],
+  "quakes": [
+    {"at": 6.25, "force": 0.02, "decay": 5},
+    {"at": 16.4, "force": 0.02, "decay": 5}
+  ],
+  "sounds": [
+    {"kind": "step", "at": 0.3},
+    {"kind": "step", "at": 0.6, "volume": 0.8},
+    {"kind": "step", "at": 0.95},
+    {"kind": "step", "at": 1.3, "volume": 0.8},
+    {"kind": "crunch", "at": 3.29, "volume": 0.5},
+    {"kind": "crunch", "at": 3.79, "volume": 0.4},
+    {"kind": "click", "at": 9.18},
+    {"kind": "rustle", "at": 13.67}
   ]
 }
