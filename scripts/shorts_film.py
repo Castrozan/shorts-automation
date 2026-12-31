@@ -84,6 +84,7 @@ def prepare_project(library, source, project, assets=None):
     shutil.copytree(library, project, copy_function=shutil.copyfile)
     if assets:
         shutil.copytree(assets, project / "assets", copy_function=shutil.copyfile)
+        (project / "assets").chmod(0o755)
     if "voices" in script:
         episode = script
         write_dialogue(script, source, project / "narration.wav")
