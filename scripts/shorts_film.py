@@ -1,5 +1,6 @@
 import array
 import json
+import os
 import shutil
 import subprocess
 import wave
@@ -84,7 +85,8 @@ def prepare_project(library, source, project, assets=None):
     shutil.copytree(library, project, copy_function=shutil.copyfile)
     if assets:
         shutil.copytree(assets, project / "assets", copy_function=shutil.copyfile)
-        (project / "assets").chmod(0o755)
+        for folder, _, _ in os.walk(project / "assets"):
+            os.chmod(folder, 0o755)
     if "voices" in script:
         episode = {**script, "duration": round(script["duration"] * 30) / 30}
         write_dialogue(script, source, project / "narration.wav")

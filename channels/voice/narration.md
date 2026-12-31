@@ -46,6 +46,7 @@ is at `~/.local/share/caramel-2` unless `SHORTS_CARAMEL_HOME` says otherwise; `f
 (`SHORTS_TRANSCRIBE_MODEL`) must be present. It keeps only takes that
 start clean and say the exact words, then picks by energy and pace. It writes `narration.wav`, one `voice-N.wav` per
 beat, `speech.json` for film timing and `narration.report.json`. It uses the GPU: run one such job on a machine at once.
+It restarts a stuck recording itself: give the command no time limit.
 
 ### Check before handing over
 

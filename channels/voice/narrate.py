@@ -1,5 +1,6 @@
 import json
 import os
+import select
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,8 @@ VOICE_MODEL_MEBIBYTES = 3150
 GRAPHICS_WAIT_SECONDS = 1800
 GRAPHICS_CHECK_SECONDS = 5
 RECORDING_TRIES = 3
-RECORDING_LIMIT_SECONDS = 600
+STALL_LIMIT_SECONDS = 120
+PROGRESS_PIPE = "SHORTS_NARRATE_PROGRESS"
 PLAN_REJECTED = 2
 VOICES = ("caramel-2-male", "caramel-2-female")
 def validated(plan):
@@ -84,6 +86,7 @@ def record(engine, part, folder, batches):
 
     takes, misheard, rate = [], [], caramel.SAMPLE_RATE
     for batch in range(batches):
+        report_progress()
         made = engine._patches_batch(
             part["text"],
             part.get("voice", VOICES[0]),
@@ -209,16 +212,36 @@ def record_once(arguments):
         raise SystemExit(PLAN_REJECTED) from error
 
 
+def record_while_progressing(arguments):
+    progress, report = os.pipe()
+    with open(progress, "rb", buffering=0) as beats:
+        try:
+            recorder = subprocess.Popen(
+                [sys.executable, __file__, "--once", *arguments],
+                env={**os.environ, PROGRESS_PIPE: str(report)},
+                pass_fds=(report,),
+            )
+        finally:
+            os.close(report)
+        try:
+            while select.select([beats], [], [], STALL_LIMIT_SECONDS)[0]:
+                if not beats.read(1):
+                    return recorder.wait()
+            return f"no progress for {STALL_LIMIT_SECONDS} seconds"
+        finally:
+            recorder.kill()
+            recorder.wait()
+
+
+def report_progress():
+    if PROGRESS_PIPE in os.environ:
+        os.write(int(os.environ[PROGRESS_PIPE]), b".")
+
+
 def record_with_retries(arguments):
     for attempt in range(1, RECORDING_TRIES + 1):
         wait_for_graphics_memory()
-        try:
-            code = subprocess.run(
-                [sys.executable, __file__, "--once", *arguments],
-                timeout=RECORDING_LIMIT_SECONDS,
-            ).returncode
-        except subprocess.TimeoutExpired:
-            code = f"no result after {RECORDING_LIMIT_SECONDS} seconds"
+        code = record_while_progressing(arguments)
         if code in (0, PLAN_REJECTED):
             raise SystemExit(code)
         print(
