@@ -6,7 +6,6 @@ import wave
 from pathlib import Path
 
 NARRATION_START_SECONDS = 0.3
-STAMP_DELAY_SECONDS = 0.25
 TAIL_SECONDS = 0.9
 UPLOAD_BUDGET_KILOBITS = 24 * 1024 * 8
 AUDIO_KILOBITS = 192
@@ -25,17 +24,28 @@ def line_starts(lines, alignment):
 
 def timed_episode(script, alignment):
     starts, spoken_until = line_starts(script["lines"], alignment)
-    voice_end = NARRATION_START_SECONDS + spoken_until
     return {
         **script,
         "narrationStart": NARRATION_START_SECONDS,
+        "words": [
+            {"text": word, "start": round(NARRATION_START_SECONDS + start, 3)}
+            for word, start in spoken_words(script["lines"], alignment)
+        ],
         "lines": [
             {"text": text, "start": round(NARRATION_START_SECONDS + start, 3)}
             for text, start in zip(script["lines"], starts, strict=True)
         ],
-        "stampAt": round(voice_end + STAMP_DELAY_SECONDS, 3),
-        "duration": round((voice_end + TAIL_SECONDS) * 30) / 30,
+        "duration": round(
+            (NARRATION_START_SECONDS + spoken_until + TAIL_SECONDS) * 30
+        )
+        / 30,
     }
+
+
+def spoken_words(lines, alignment):
+    words = [word for line in lines for word in line.split()]
+    starts, _ = line_starts(words, alignment)
+    return list(zip(words, starts, strict=True))
 
 
 def read_voice(path):
@@ -68,10 +78,12 @@ def write_dialogue(script, source, path):
     write_voice(path, rate, stem)
 
 
-def prepare_project(library, source, project):
+def prepare_project(library, source, project, assets=None):
     source = Path(source)
     script = json.loads((source / "script.json").read_text())
     shutil.copytree(library, project, copy_function=shutil.copyfile)
+    if assets:
+        shutil.copytree(assets, project / "assets", copy_function=shutil.copyfile)
     if "voices" in script:
         episode = script
         write_dialogue(script, source, project / "narration.wav")
@@ -155,9 +167,9 @@ def check_film(film):
     return json.loads(checked.stdout)["findings"]
 
 
-def make_film(library, source, project):
+def make_film(library, source, project, assets=None):
     project = Path(project)
-    episode = prepare_project(library, source, project)
+    episode = prepare_project(library, source, project, assets)
     rendered = project / "rendered.mp4"
     subprocess.run(
         ["media-film", "render", str(project), "--out", str(rendered)], check=True

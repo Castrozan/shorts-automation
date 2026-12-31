@@ -2,9 +2,10 @@
 
 | Field | Meaning |
 |---|---|
-| record, entry, stamp | heading, running number and closing stamp of the paper record |
-| lines | the joke, 45 to 70 words, one spoken phrase per line, at most 11 lines and 34 characters each |
+| author, handle | invented narrator of this joke, such as "Fridge Husband" and "@fridgehusband"; never a real person or account |
+| lines | the joke, 45 to 70 words, one sentence per line, at most 11 lines when wrapped on the card |
 | seed | any new number; it draws a new marble course |
-| colors | background, track and marble as decimal colors, and four block colors |
+| colors | background and shirt for the drawn avatar, and marble, a list of four swirl colors, all hex |
 
-Direct and record the narration as $SHORTS_CHANNEL/../voice/narration.md says, with narration.json beside script.json. Its parts must contain the lines word for word. The film starts the voice at 0.3 seconds: use that as narration start_seconds in episode.json.
+Direct and record the narration as $SHORTS_CHANNEL/../voice/narration.md says, with narration.json beside script.json. Its parts must contain the lines word for word.
+The card uncovers each line of the post as the voice reaches it. The film starts the voice at 0.3 seconds: use that as narration start_seconds in episode.json.

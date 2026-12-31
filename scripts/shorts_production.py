@@ -92,7 +92,9 @@ def film_command(directory):
         library = Path(os.environ["SHORTS_CHANNEL"]) / "library"
     project = directory / "film"
     shutil.rmtree(project, ignore_errors=True)
-    return shorts_film.make_film(library, directory, project)
+    return shorts_film.make_film(
+        library, directory, project, os.environ.get("SHORTS_ASSETS")
+    )
 
 
 def build_parser():
