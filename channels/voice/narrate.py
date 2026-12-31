@@ -9,6 +9,8 @@ from speech import alignment, plain_words, transcribe, word_times
 TONES = ("normal", "thinking", "happy", "excited", "serious", "shout")
 ENERGIES = {"flat": 0.0, "natural": 0.5, "lively": 1.0}
 PACES = {"quick": 0.0, "natural": 0.5, "slow": 1.0}
+CACHE_BYTES = 256 * 1024 * 1024
+PIECE_LENGTH = 16
 VOICES = ("caramel-2-male", "caramel-2-female")
 def validated(plan):
     if not plan.get("context", "").strip():
@@ -53,6 +55,19 @@ def chosen(takes, part):
     return closest(takes, reference(part["like"]))
 
 
+def decode_in_pieces(vocoder, patches):
+    import mlx.core as mx
+    import numpy as np
+
+    history, pieces = {}, []
+    for start in range(0, patches.shape[1], PIECE_LENGTH):
+        pieces.append(
+            vocoder.decode(patches[:, start : start + PIECE_LENGTH], history)
+        )
+        mx.clear_cache()
+    return np.concatenate(pieces, axis=-1)
+
+
 def record(engine, part, folder, batches):
     import caramel
     import mlx.core as mx
@@ -69,10 +84,11 @@ def record(engine, part, folder, batches):
             "cosine125_180",
             4,
         )
+        mx.clear_cache()
         for patches, stopped in made:
             if not stopped:
                 continue
-            audio = caramel._master_audio(engine.vocoder.decode(patches), rate)
+            audio = caramel._master_audio(decode_in_pieces(engine.vocoder, patches), rate)
             audio = audio.reshape(-1).astype("float64")
             if not starts_clean(audio, rate):
                 continue
@@ -113,6 +129,9 @@ def narrate(plan_path, batches=3):
     )
     import caramel
 
+    import mlx.core as mx
+
+    mx.set_cache_limit(CACHE_BYTES)
     engine = caramel.CaramelEngine()
     run = plan_path.parent
     pieces, words, report, position = [], [], [], 0.0
