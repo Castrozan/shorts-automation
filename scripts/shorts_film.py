@@ -86,7 +86,7 @@ def prepare_project(library, source, project, assets=None):
         shutil.copytree(assets, project / "assets", copy_function=shutil.copyfile)
         (project / "assets").chmod(0o755)
     if "voices" in script:
-        episode = script
+        episode = {**script, "duration": round(script["duration"] * 30) / 30}
         write_dialogue(script, source, project / "narration.wav")
     else:
         speech = json.loads((source / "speech.json").read_text())
