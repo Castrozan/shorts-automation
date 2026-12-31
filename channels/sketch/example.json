@@ -80,7 +80,9 @@
     {"kind": "step", "at": 1.3, "volume": 0.8},
     {"kind": "crunch", "at": 3.29, "volume": 0.5},
     {"kind": "crunch", "at": 3.79, "volume": 0.4},
+    {"kind": "cutlery", "at": 6.25},
     {"kind": "click", "at": 9.18},
-    {"kind": "rustle", "at": 13.67}
+    {"kind": "rustle", "at": 13.67},
+    {"kind": "latch", "at": 16.4}
   ]
 }

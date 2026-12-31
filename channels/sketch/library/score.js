@@ -25,10 +25,28 @@ function loudest(buffer, from, length) {
   return peak;
 }
 
+function roomTone(context, seconds) {
+  const buffer = context.createBuffer(1, Math.ceil(seconds * context.sampleRate), context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  let seed = 1;
+  let low = 0;
+  for (let index = 0; index < samples.length; index += 1) {
+    seed = (seed * 16807) % 2147483647;
+    low += 0.03 * ((seed / 1073741823.5 - 1) - low);
+    samples[index] = low * 0.07;
+  }
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  return source;
+}
+
 export async function score(context) {
   const limiter = context.createDynamicsCompressor();
   limiter.threshold.value = -5; limiter.knee.value = 3; limiter.ratio.value = 20; limiter.attack.value = 0.001; limiter.release.value = 0.12;
   limiter.connect(context.destination);
+  const room = roomTone(context, episode.duration);
+  room.connect(limiter);
+  room.start(0);
   const press = context.createDynamicsCompressor();
   press.threshold.value = -22; press.ratio.value = 3.5; press.attack.value = 0.004;
   press.connect(limiter);

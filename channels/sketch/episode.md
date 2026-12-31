@@ -11,7 +11,7 @@ Use $SHORTS_CHANNEL/example.json as the shape. Times are seconds; `[x, z]` spots
 | shots | `start`, `set`, `light` and `camera`; the camera glides `from`-`to` while looking `look`-`lookTo`, with optional `fov` |
 | cast | `lead` and `sister`, each a list of beats in time order |
 | props | `name`, `size`, optional `text` and `color`, and beats |
-| quakes | camera shakes: `at`, `force` near 0.02, `decay` |
+| quakes | camera shakes: `at`, `force` near 0.02, `decay`; give each a sound at the same `at` |
 | sounds | `kind` and `at`, optional `volume` and `rate` |
 
 ## Cast beats
