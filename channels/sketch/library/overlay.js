@@ -15,7 +15,7 @@ export function createOverlay(THREE, episode) {
     pen.fillStyle = "#141210"; pen.textAlign = "center"; pen.textBaseline = "middle";
     let size = 92;
     do { pen.font = `${size}px Title`; size -= 2; } while (Math.max(...episode.title.map((line) => pen.measureText(line).width)) > 790);
-    episode.title.forEach((line, index) => pen.fillText(line, 430, 122 + (index - (episode.title.length - 1) / 2) * 100));
+    episode.title.forEach((line, index) => pen.fillText(line, 430, 136 + (index - (episode.title.length - 1) / 2) * 100));
   });
   heading.position.set(540, 1920 - 270, 0);
   const lines = episode.captions.map((caption) => {
@@ -23,10 +23,10 @@ export function createOverlay(THREE, episode) {
       pen.textAlign = "center"; pen.textBaseline = "middle"; pen.lineJoin = "round";
       let size = 104;
       do { pen.font = `${size}px Title`; size -= 2; } while (pen.measureText(caption.text).width > 930);
-      pen.strokeStyle = "#120d0b"; pen.lineWidth = 24; pen.strokeText(caption.text, 500, 98);
-      pen.fillStyle = "#fffaf0"; pen.fillText(caption.text, 500, 98);
+      pen.strokeStyle = "#120d0b"; pen.lineWidth = 24; pen.strokeText(caption.text, 500, 104);
+      pen.fillStyle = "#fffaf0"; pen.fillText(caption.text, 500, 104);
     });
-    mesh.position.set(540, 1920 - 1420, 0);
+    mesh.position.set(540, 1920 - 1500, 0);
     return { ...caption, mesh };
   });
   return {

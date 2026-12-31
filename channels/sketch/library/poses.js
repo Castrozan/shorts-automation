@@ -12,7 +12,7 @@ export const poses = {
   reachDown: { left: [0.12, 0.42, 0.3], right: [-0.12, 0.42, 0.3], out: 0.3, spine: 0.55, crouch: 0.08, head: [0.1, 0, 0] },
   handsUp: { left: [0.3, 1.16, 0.08], right: [-0.3, 1.16, 0.08], out: 0.6, grip: "up", spine: -0.12 },
   cheer: { left: [0.22, 1.24, 0.06], right: [-0.22, 1.24, 0.06], out: 0.9, grip: "up", spine: -0.14, head: [-0.15, 0, 0] },
-  shrug: { left: [0.34, 0.82, 0.16], right: [-0.34, 0.82, 0.16], out: 0.2, grip: "out", head: [0, 0, 0.16] },
+  shrug: { left: [0.25, 0.8, 0.17], right: [-0.25, 0.8, 0.17], out: 0.1, grip: "out", head: [0, 0, 0.16] },
   headInHands: { left: [0.16, 1.02, 0.14], right: [-0.16, 1.02, 0.14], out: 0.8, grip: "up", spine: 0.12, head: [0.12, 0, 0] },
   think: { left: [-0.05, 0.72, 0.2], right: [-0.05, 0.9, 0.2], out: 0.4, grip: "up", head: [0.04, 0.12, 0.1] },
   whisper: { left: [0.2, 0.55, 0.03], right: [-0.03, 0.96, 0.21], out: 0.6, grip: "up", spine: 0.16, crouch: 0.03 },

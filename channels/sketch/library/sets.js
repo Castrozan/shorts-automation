@@ -32,7 +32,7 @@ export const rooms = {
 const lights = {
   day: { key: [0xffe2bd, 2.1], sky: [0xdfe9ff, 0x8a6a4a, 0.7], room: 0.55 },
   evening: { key: [0xffb46e, 1.8], sky: [0xb8a5c9, 0x6a4a3a, 0.55], room: 0.35 },
-  night: { key: [0xa9c0ff, 1.05], sky: [0x6b83bd, 0x2a2d44, 0.5], room: 0.1 },
+  night: { key: [0xe2dcff, 1.45], sky: [0x8f9cc8, 0x3a3548, 0.6], room: 0.1 },
 };
 
 function cupboards(THREE, builder, scene, color, wood) {
