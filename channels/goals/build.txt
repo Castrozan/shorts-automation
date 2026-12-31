@@ -1,0 +1,10 @@
+Turn script.json into the finished film. Read script.json, episode.json and $SHORTS_CHANNEL/episode.md. The idea is settled: change timing or wording only when the film needs it.
+
+1. Record the voices as episode.md says. Delivery follows the context of the whole video.
+2. Run `shorts-production film`. It draws the film with this channel's library, mixes the sound and writes film/final.mp4 and film/sheet.jpg.
+3. Look at film/sheet.jpg. Read single frames only where the sheet shows a doubt, at most 540 pixels wide. Check text inside its frame, faces, readable captions, the ending and that each picture serves the joke. Repair and render again until it holds.
+4. When the script needs a pose, place, prop or sound the library lacks, add it to a copy in this run under library/ and list it in episode.json as library_additions.
+5. Transcribe the finished sound and compare it with the script.
+6. Complete episode.json for `shorts-production verify` and run it.
+
+Finish when verification.json exists. Write hold.json with the exact problem if quality is not reached. Do not open the browser.

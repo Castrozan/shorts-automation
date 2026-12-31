@@ -12,10 +12,11 @@ def main():
     os.umask(0o077)
     ledger = Path(os.environ["STATE_DIRECTORY"])
     password = Path(os.environ["CREDENTIALS_DIRECTORY"]) / "smtp-password"
-    root = Path(os.environ["SHORTS_STATE_DIRECTORY"])
+    channels = json.loads(os.environ["SHORTS_CHANNELS"])
     with (ledger / "delivery.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        collect(root, ledger)
+        for channel in channels:
+            collect(channel, ledger)
         for path, record in islice(pending(ledger), 2):
             attempt(path, record, password)
             print(

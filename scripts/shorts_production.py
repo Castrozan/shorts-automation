@@ -1,9 +1,11 @@
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 
 import shorts_composition
+import shorts_film
 import shorts_runner
 import shorts_recovery
 from shorts_quality import digest, inside_run, verify_episode, verify_publication
@@ -73,7 +75,9 @@ def episode_command(action, root, path):
         }
     store.reservation(directory.name, episode["topic_key"])
     if action == "verify":
-        proof = verify_episode(directory, episode)
+        proof = verify_episode(
+            directory, episode, read_document(directory / "config.json")
+        )
         write_document(directory / "verification.json", proof)
         return proof
     proof = verified_video(directory, episode)
@@ -82,11 +86,22 @@ def episode_command(action, root, path):
     return complete_episode(directory, store, episode)
 
 
+def film_command(directory):
+    library = directory / "library"
+    if not library.is_dir():
+        library = Path(os.environ["SHORTS_CHANNEL"]) / "library"
+    project = directory / "film"
+    shutil.rmtree(project, ignore_errors=True)
+    return shorts_film.make_film(library, directory, project)
+
+
 def build_parser():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="action", required=True)
     run = commands.add_parser("run")
-    run.add_argument("--slot", type=int, choices=[9, 15, 21])
+    run.add_argument("--slot", type=int)
+    commands.add_parser("rehearse")
+    commands.add_parser("film")
     commands.add_parser("history")
     commands.add_parser("queue-recovery").add_argument(
         "--run-id", action="append", required=True
@@ -109,6 +124,12 @@ def execute_action(arguments, root):
         return shorts_runner.start_run(
             root, arguments.slot, read_document(os.environ["SHORTS_CONFIGURATION"])
         )
+    if arguments.action == "rehearse":
+        return shorts_runner.rehearse(
+            root, read_document(os.environ["SHORTS_CONFIGURATION"])
+        )
+    if arguments.action == "film":
+        return film_command(run_directory(root))
     if arguments.action == "history":
         return TopicStore(root).history()
     if arguments.action == "build":

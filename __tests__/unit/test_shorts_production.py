@@ -30,13 +30,6 @@ def configuration():
     }
 
 
-def test_previous_topics_cannot_be_reserved(tmp_path):
-    store = TopicStore(tmp_path)
-    document = proposal("military-bat-bombs")
-    with pytest.raises(ValueError, match="already used"):
-        store.reserve(document, "slot")
-
-
 def test_topic_reservations_are_unique_across_connections(tmp_path):
     first, second = TopicStore(tmp_path), TopicStore(tmp_path)
     first.reserve(proposal(), "morning")

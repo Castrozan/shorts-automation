@@ -1,5 +1,4 @@
 import fcntl
-import os
 import re
 import shutil
 import subprocess
@@ -15,7 +14,8 @@ RUN_BUDGET_SECONDS = 125 * 60
 
 
 def recovery_directory(root, identifier, configuration):
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}-(09|15|21)00", identifier):
+    hours = "|".join(f"{hour:02d}" for hour in configuration["hours"])
+    if not re.fullmatch(rf"\d{{4}}-\d{{2}}-\d{{2}}-({hours})00", identifier):
         raise ValueError("Expected an existing scheduled run ID")
     directory = root / "runs" / identifier
     status = read_document(directory / "status.json")
@@ -130,9 +130,10 @@ def execute_recovery(root, configuration, queue, item):
     item.update(status="running", started_at=timestamp())
     write_document(root / QUEUE_FILE, queue)
     archive_attempt(directory)
-    os.environ["SHORTS_GOAL_PROMPT"] = os.environ["SHORTS_RECOVERY_GOAL"]
     try:
-        return shorts_runner.execute_run(directory, configuration)
+        return shorts_runner.execute_run(
+            directory, configuration, configuration["recovery_stages"]
+        )
     finally:
         status = read_document(directory / "status.json")
         item.update(status=status["status"], finished_at=timestamp())

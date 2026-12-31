@@ -117,7 +117,7 @@ def test_runner_trims_published_run_and_prunes_old_runs(tmp_path, monkeypatch):
     monkeypatch.setattr(shorts_runner, "browser_pages", lambda *arguments: Mock())
     monkeypatch.setattr(shorts_runner, "agent_arguments", lambda *arguments: [])
     monkeypatch.setattr(shorts_runner.subprocess, "Popen", publish)
-    result = shorts_runner.start_run(tmp_path, 9, {})
+    result = shorts_runner.start_run(tmp_path, 9, {"stages": [{"needs": []}]})
     assert result["status"] == "published"
     assert result["pruned_runs"] == ["2026-10-02-0900", "2026-10-01-0900"]
     assert len(list((tmp_path / "runs").iterdir())) == 5
