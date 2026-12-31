@@ -53,4 +53,5 @@ In the report, aim for `flat` beats under 5 semitones and `lively` beats over 7;
 and record again. A beat with fewer than three correct takes had little to choose from: reword it, or when the screen
 fixes the words, change only punctuation and pauses or record more batches.
 
-The checks prove the words and the joins, never that it sounds human; only a listener approves that.
+The checks prove the words and the joins, never that it sounds human; only a listener knows that. Judge
+the report yourself and go on: never hold a film to wait for a listener.

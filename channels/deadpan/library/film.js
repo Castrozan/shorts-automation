@@ -12,6 +12,7 @@ const cardWidth = 770;
 const textLeft = 28;
 const lineHeight = 53.5;
 const firstBaseline = 160;
+const topMargin = 22;
 
 function wrapLines(pen, text, width) {
   const lines = [];
@@ -28,6 +29,7 @@ function paintPost(canvas) {
   pen.scale(2, 2);
   pen.fillStyle = "#ffffff";
   pen.fillRect(0, 0, cardWidth, 1400);
+  pen.translate(0, topMargin);
   pen.save();
   pen.beginPath();
   pen.arc(76, 42, 49, 0, 7);
@@ -58,7 +60,7 @@ function paintPost(canvas) {
   lines.forEach((line, index) => pen.fillText(line.text, textLeft, firstBaseline + index * lineHeight));
   return lines.map((line, index) => ({
     start: episode.words[line.firstWord].start,
-    bottom: firstBaseline + index * lineHeight + 15,
+    bottom: topMargin + firstBaseline + index * lineHeight + 15,
   }));
 }
 
@@ -260,7 +262,11 @@ export async function createFilm(shot) {
     marble.quaternion.setFromAxisAngle(side, -travelled / 0.46);
     const behind = frameAt(u - 2.5 / length);
     camera.position.copy(behind.center).addScaledVector(up, 1.55).addScaledVector(behind.side, sway * 0.5);
-    camera.lookAt(course.getPointAt(u + 5 / length).add(new THREE.Vector3(0, 1.7, 0)));
+    const aim = course.getPointAt(u + 5 / length).add(new THREE.Vector3(0, 1.7, 0));
+    const pastMarble = marble.position.clone().sub(camera.position).multiplyScalar(3).add(camera.position);
+    aim.x += (pastMarble.x - aim.x) * 0.7;
+    aim.z += (pastMarble.z - aim.z) * 0.7;
+    camera.lookAt(aim);
     sun.position.copy(center).add(new THREE.Vector3(18, 26, 10));
     sun.target.position.copy(center);
     dome.position.copy(camera.position);
