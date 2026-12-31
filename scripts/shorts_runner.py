@@ -10,11 +10,13 @@ from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
 from shorts_browser import browser_instance, browser_pages
+from shorts_channel import select_channel
 from shorts_composition import discard_build_caches
 from shorts_retention import discard_intermediates, prune_runs
 from shorts_store import (
     RUN_STATUS_FILENAME,
     TopicStore,
+    production_lock,
     read_document,
     timestamp,
     write_document,
@@ -194,6 +196,7 @@ def execute_run(directory, configuration, stages):
     result = None
     try:
         pages.begin()
+        select_channel(directory, configuration)
         result = finish_run(directory, execute_agent(directory, stages))
         return result
     finally:
@@ -219,7 +222,7 @@ def start_run(root, slot, configuration):
     reason = publisher_readiness(root, configuration)
     if reason:
         return {"status": "skipped", "reason": reason}
-    with (root / "production.lock").open("w") as lock:
+    with production_lock(root).open("w") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:

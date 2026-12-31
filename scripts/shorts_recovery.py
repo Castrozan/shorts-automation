@@ -6,7 +6,13 @@ import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from shorts_store import TopicStore, read_document, timestamp, write_document
+from shorts_store import (
+    TopicStore,
+    production_lock,
+    read_document,
+    timestamp,
+    write_document,
+)
 
 ACTIONS = ("queue-recovery", "recover-next", "drain-recovery")
 QUEUE_FILE = "recovery-queue.json"
@@ -43,7 +49,7 @@ def pending_recoveries(root):
 
 
 def queue_recoveries(root, identifiers, configuration):
-    with (root / "production.lock").open("a") as lock:
+    with production_lock(root).open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         queue = read_queue(root)
         if len(pending_recoveries(root) | set(identifiers)) > 2:
@@ -94,7 +100,7 @@ def archive_attempt(directory):
 
 
 def recover_next(root, configuration):
-    with (root / "production.lock").open("a") as lock:
+    with production_lock(root).open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:

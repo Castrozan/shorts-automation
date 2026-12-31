@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import sqlite3
 from datetime import datetime, timezone
@@ -7,6 +8,10 @@ from pathlib import Path
 
 RUN_STATUS_FILENAME = "status.json"
 PUBLICATION_FILENAME = "publication.json"
+
+
+def production_lock(root):
+    return Path(os.environ.get("SHORTS_LOCK", root / "production.lock"))
 
 
 def timestamp():

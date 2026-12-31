@@ -6,7 +6,7 @@ import pytest
 import shorts_quality
 
 
-FACTUAL = {"factual": True, "minimum_seconds": 20}
+FACTUAL = {"factual": True, "minimum_seconds": 20, "fps": 30}
 
 
 def test_missing_research_blocks_media_verification(tmp_path):

@@ -41,7 +41,7 @@ speaker. `tone` is `normal`, `thinking`, `happy`, `excited`, `serious` or `shout
 
 ### Record it
 
-Run `<speech engine python> narrate.py <run>/narration.json [batches]`, with `narrate.py` beside this file. The engine
+Run `shorts-narrate <run>/narration.json [batches]`. The engine
 is at `~/.local/share/caramel-2` unless `SHORTS_CARAMEL_HOME` says otherwise; `ffmpeg`, `whisper-cli` and its model
 (`SHORTS_TRANSCRIBE_MODEL`) must be present. It keeps only takes that
 start clean and say the exact words, then picks by energy and pace. It writes `narration.wav`, one `voice-N.wav` per

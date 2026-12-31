@@ -111,15 +111,15 @@ def single_stream(media, kind):
     return streams[0]
 
 
-def validate_picture(picture):
+def validate_picture(picture, fps):
     numerator, denominator = map(int, picture["avg_frame_rate"].split("/"))
     if (
         (picture["width"], picture["height"], picture["codec_name"], picture["pix_fmt"])
         != (1080, 1920, "h264", "yuv420p")
         or denominator == 0
-        or numerator / denominator != 30
+        or numerator / denominator != fps
     ):
-        raise ValueError("Expected 1080x1920 H264/yuv420p at 30 fps")
+        raise ValueError(f"Expected 1080x1920 H264/yuv420p at {fps} fps")
 
 
 def validate_audio(audio):
@@ -147,7 +147,7 @@ def verify_episode(run_directory, episode, configuration):
         )
     )
     picture, audio = single_stream(media, "video"), single_stream(media, "audio")
-    validate_picture(picture)
+    validate_picture(picture, configuration["fps"])
     validate_audio(audio)
     duration = float(media["format"]["duration"])
     if (
@@ -155,7 +155,7 @@ def verify_episode(run_directory, episode, configuration):
         or not configuration["minimum_seconds"] <= duration <= 180
     ):
         raise ValueError("Short duration is outside the channel limits")
-    if abs(int(picture["nb_read_frames"]) - duration * 30) > 2:
+    if abs(int(picture["nb_read_frames"]) - duration * configuration["fps"]) > 2:
         raise ValueError("Unexpected decoded frame count")
     narration = inside_run(run_directory, episode["narration"]["file"])
     timing = validate_endings(

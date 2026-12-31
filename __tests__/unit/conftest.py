@@ -55,3 +55,10 @@ def browser_pages(tmp_path, monkeypatch):
     )
     pages.begin()
     return pages, targets, commands
+
+
+@pytest.fixture(autouse=True)
+def channel_already_selected(monkeypatch):
+    import shorts_runner
+
+    monkeypatch.setattr(shorts_runner, "select_channel", lambda *arguments: None)
